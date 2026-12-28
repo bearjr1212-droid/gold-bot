@@ -62,8 +62,8 @@ if (-not (Test-Path -LiteralPath $compileLog -PathType Leaf)) {
 
 $logText = Get-Content -LiteralPath $compileLog -Raw -Encoding Unicode
 Write-Output $logText
-if ($logText -notmatch "Result:\s*0 errors") {
-    throw "MQL5 compilation failed. See the MetaEditor log above."
+if ($logText -notmatch "Result:\s*0 errors,\s*0 warnings") {
+    throw "MQL5 compilation must finish with zero errors and zero warnings. See the MetaEditor log above."
 }
 if (-not (Test-Path -LiteralPath $compiledFile -PathType Leaf) -or
     (Get-Item -LiteralPath $compiledFile).Length -eq 0) {

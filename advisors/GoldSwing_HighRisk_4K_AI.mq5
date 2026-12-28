@@ -190,7 +190,7 @@ void OnTick()
       return;
    }
 
-   double fastEMA[3],slowEMA[3],rsi[1],atr[1];
+   double fastEMA[],slowEMA[],rsi[],atr[];
    ArraySetAsSeries(fastEMA,true);
    ArraySetAsSeries(slowEMA,true);
    ArraySetAsSeries(rsi,true);
