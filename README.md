@@ -172,6 +172,13 @@ Set `MT5_DIR`, `GOLDSWING_EA_SOURCE`, `GOLDSWING_WORK_DIR`, and optionally
 4. Disable `UseONNXModel` for initial EA-only testing.
 5. Validate with historical and forward testing before live use.
 
+With `VerboseDebugLogs` enabled, the EA reports spread and signal state once
+per new bar that passes the entry filters, throttles skip reasons to five
+minutes, and logs ONNX scores/errors and trade retcodes. Calendar query
+failures continue to follow `CalendarFailClosed`; calendar results are retried
+after one hour. If terminal history is unavailable, the EA skips new entries
+while continuing its position-management checks.
+
 ### Export broker history for training
 
 1. Copy `ExportGoldHistory.mq5` into the terminal's `MQL5/Scripts` folder.

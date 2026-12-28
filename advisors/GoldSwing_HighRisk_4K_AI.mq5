@@ -1,5 +1,5 @@
 #property copyright "Custom MQL5 Strategy"
-#property version   "2.10"
+#property version   "2.11"
 #property strict
 
 #include <Trade\Trade.mqh>
@@ -26,6 +26,7 @@ input double MaxSpreadUSD=0.60;
 input int MagicNumber=4000100;
 input int SlippagePoints=30;
 input double StopLevelPadding=1.0;
+input bool VerboseDebugLogs=true;
 
 input group "=== Session & News Filters (Server Time) ==="
 input bool UseSessionFilter=true;
@@ -63,6 +64,9 @@ datetime lastBarTime=0;
 datetime lastDayCheck=0;
 bool dailyLimitReached=false;
 datetime lastCalendarErrorLog=0;
+datetime lastOnnxErrorLog=0;
+datetime lastSkipLog=0;
+datetime lastDiagnosticBarTime=0;
 bool calendarFilterDisabled=false;
 datetime calendarRetryTime=0;
 
@@ -76,12 +80,18 @@ int OnInit()
    trade.SetAsyncMode(false);
 
    if(DailyMaxLoss<=0.0 || DailyProfitTarget<0.0 ||
+      RiskPercentPerTrade<=0.0 || FixedLotSize<0.0 ||
+      MaxSpreadUSD<=0.0 || StopLevelPadding<0.0 ||
       ATR_SL_Multiplier<=0.0 || ATR_TP_Multiplier<=0.0 ||
+      RSI_Period<=0 || ATR_Period<=0 ||
       MinONNXConfidence<0.0 || MinONNXConfidence>1.0 ||
+      MinRiskPercent<=0.0 || MaxRiskPercent>100.0 ||
+      MaxRiskPercent<MinRiskPercent || FallbackRiskPct<0.0 ||
       CalendarPauseMinutesBefore<0 || CalendarPauseMinutesAfter<0 ||
       StartHour<0 || StartHour>23 || EndHour<0 || EndHour>23 ||
       NewsPauseStartHour<0 || NewsPauseStartHour>23 ||
       NewsPauseEndHour<0 || NewsPauseEndHour>23 ||
+      NewsPauseStartMin<0 || NewsPauseStartMin>59 ||
       FastEMA_Period<=0 || SlowEMA_Period<=0 || FastEMA_Period>=SlowEMA_Period ||
       NewsPauseEndMin<0 || NewsPauseEndMin>59)
       return(INIT_PARAMETERS_INCORRECT);
@@ -114,8 +124,12 @@ void OnDeinit(const int reason)
 
 void OnTick()
 {
+   datetime serverNow=TimeTradeServer();
+   if(serverNow==0)
+      serverNow=TimeCurrent();
+
    MqlDateTime dt;
-   TimeCurrent(dt);
+   TimeToStruct(serverNow,dt);
    datetime todayStart=StringToTime(
       StringFormat("%04d.%02d.%02d 00:00",dt.year,dt.mon,dt.day));
 
@@ -125,7 +139,9 @@ void OnTick()
       dailyLimitReached=false;
    }
 
-   double dailyPnL=GetDailyProfit(todayStart)+GetFloatingProfit();
+   bool historyAvailable=false;
+   double dailyPnL=GetDailyProfit(todayStart,serverNow,historyAvailable)+
+                   GetFloatingProfit();
    if(!dailyLimitReached &&
       (dailyPnL>=DailyProfitTarget || dailyPnL<=-DailyMaxLoss))
    {
@@ -141,6 +157,8 @@ void OnTick()
       ManageBreakEven();
    if(UseExternalKillSwitch && IsExternalKillSwitchLocked())
       return;
+   if(!historyAvailable)
+      return;
 
    datetime currentBarTime=iTime(_Symbol,_Period,0);
    if(currentBarTime==0 || currentBarTime==lastBarTime)
@@ -151,13 +169,26 @@ void OnTick()
    double spreadUSD=SymbolInfoDouble(_Symbol,SYMBOL_ASK)-
                     SymbolInfoDouble(_Symbol,SYMBOL_BID);
    if(spreadUSD>MaxSpreadUSD)
+   {
+      LogSkipThrottled(StringFormat("Spread %.5f > MaxSpreadUSD %.5f",
+                                    spreadUSD,MaxSpreadUSD));
       return;
+   }
    if(UseSessionFilter && !IsWithinTradingHours(dt))
+   {
+      LogSkipThrottled(StringFormat("Outside session (%02d:00)",dt.hour));
       return;
+   }
    if(UseNewsPause && IsNewsPauseWindow(dt))
+   {
+      LogSkipThrottled("In manual news pause window");
       return;
-   if(UseEconomicCalendarFilter && IsEconomicCalendarPause(TimeTradeServer()))
+   }
+   if(UseEconomicCalendarFilter && IsEconomicCalendarPause(serverNow))
+   {
+      LogSkipThrottled("Paused by economic calendar filter");
       return;
+   }
 
    double fastEMA[3],slowEMA[3],rsi[1],atr[1];
    ArraySetAsSeries(fastEMA,true);
@@ -165,15 +196,23 @@ void OnTick()
    ArraySetAsSeries(rsi,true);
    ArraySetAsSeries(atr,true);
 
+   ResetLastError();
    if(CopyBuffer(handleFastEMA,0,1,3,fastEMA)!=3 ||
       CopyBuffer(handleSlowEMA,0,1,3,slowEMA)!=3 ||
       CopyBuffer(handleRSI,0,1,1,rsi)!=1 ||
       CopyBuffer(handleATR,0,1,1,atr)!=1)
+   {
+      LogSkipThrottled(StringFormat("Indicator data unavailable (error=%d)",
+                                    GetLastError()));
       return;
+   }
 
    double close1=iClose(_Symbol,_Period,1);
    if(close1==0.0)
+   {
+      LogSkipThrottled("Closed-bar price unavailable");
       return;
+   }
 
    bool buySignal=fastEMA[2]<=slowEMA[2] &&
                   fastEMA[1]>slowEMA[1] &&
@@ -184,19 +223,62 @@ void OnTick()
                    rsi[0]<50.0 && rsi[0]>28.0 &&
                    close1<fastEMA[1];
 
+   if(VerboseDebugLogs && currentBarTime!=lastDiagnosticBarTime)
+   {
+      PrintFormat("[SIGNAL %s %s] spreadUSD=%.5f buySignal=%s sellSignal=%s",
+                  _Symbol,EnumToString(_Period),spreadUSD,
+                  buySignal ? "true" : "false",
+                  sellSignal ? "true" : "false");
+      lastDiagnosticBarTime=currentBarTime;
+   }
+
    double slDistance=atr[0]*ATR_SL_Multiplier;
    double tpDistance=atr[0]*ATR_TP_Multiplier;
    double onnxScore=0.0;
    double tradeRiskPct=RiskPercentPerTrade;
 
-   if(buySignal &&
-      PassesONNXGate("BUY",fastEMA[1],slowEMA[1],rsi[0],atr[0],
-                     spreadUSD,dt,onnxScore,tradeRiskPct))
-      TryEnterBuy(slDistance,tpDistance,tradeRiskPct,todayStart,currentBarTime);
-   else if(sellSignal &&
-           PassesONNXGate("SELL",fastEMA[1],slowEMA[1],rsi[0],atr[0],
-                          spreadUSD,dt,onnxScore,tradeRiskPct))
-      TryEnterSell(slDistance,tpDistance,tradeRiskPct,todayStart,currentBarTime);
+   if(buySignal)
+   {
+      if(PassesONNXGate("BUY",fastEMA[1],slowEMA[1],rsi[0],atr[0],
+                        spreadUSD,dt,onnxScore,tradeRiskPct))
+         TryEnterBuy(slDistance,tpDistance,tradeRiskPct,todayStart,serverNow,
+                     currentBarTime);
+      else
+         LogSkipThrottled(StringFormat("BUY blocked by ONNX gate (score=%.3f)",
+                                       onnxScore));
+   }
+   else if(sellSignal)
+   {
+      if(PassesONNXGate("SELL",fastEMA[1],slowEMA[1],rsi[0],atr[0],
+                        spreadUSD,dt,onnxScore,tradeRiskPct))
+         TryEnterSell(slDistance,tpDistance,tradeRiskPct,todayStart,serverNow,
+                      currentBarTime);
+      else
+         LogSkipThrottled(StringFormat("SELL blocked by ONNX gate (score=%.3f)",
+                                       onnxScore));
+   }
+}
+
+void LogSkipThrottled(const string reason)
+{
+   if(!VerboseDebugLogs)
+      return;
+   datetime now=TimeCurrent();
+   if(lastSkipLog==0 || now-lastSkipLog>=300)
+   {
+      PrintFormat("[SKIP %s %s] %s",_Symbol,EnumToString(_Period),reason);
+      lastSkipLog=now;
+   }
+}
+
+void LogOnnxErrorThrottled(const string msg)
+{
+   datetime now=TimeCurrent();
+   if(lastOnnxErrorLog==0 || now-lastOnnxErrorLog>=60)
+   {
+      PrintFormat("ONNX: %s (err=%d)",msg,GetLastError());
+      lastOnnxErrorLog=now;
+   }
 }
 
 bool IsExternalKillSwitchLocked()
@@ -217,17 +299,18 @@ bool IsExternalKillSwitchLocked()
 bool InitONNXModel()
 {
    uint flags=ONNXCommonFolder ? ONNX_COMMON_FOLDER : ONNX_DEFAULT;
+   ResetLastError();
    onnxHandle=OnnxCreate(ONNXModelFile,flags);
    if(onnxHandle==INVALID_HANDLE)
    {
-      PrintFormat("ONNX: failed to load %s (error %d)",
-                  ONNXModelFile,GetLastError());
+      LogOnnxErrorThrottled(StringFormat("failed to load %s",ONNXModelFile));
       return(false);
    }
+   ResetLastError();
    if(!OnnxSetInputShape(onnxHandle,0,ONNX_INPUT_SHAPE) ||
       !OnnxSetOutputShape(onnxHandle,0,ONNX_OUTPUT_SHAPE))
    {
-      Print("ONNX: failed setting tensor shapes.");
+      LogOnnxErrorThrottled("failed setting tensor shapes [1,6] -> [1,1]");
       OnnxRelease(onnxHandle);
       onnxHandle=INVALID_HANDLE;
       return(false);
@@ -275,6 +358,7 @@ bool PassesONNXGate(const string direction,
    ResetLastError();
    if(!OnnxRun(onnxHandle,ONNX_NO_CONVERSION,x,y))
    {
+      LogOnnxErrorThrottled("OnnxRun failed");
       outRiskPct=ComputeDynamicRiskPercent(0.0,true);
       return(ONNX_FailOpen);
    }
@@ -282,6 +366,7 @@ bool PassesONNXGate(const string direction,
    double score=(double)y[0];
    if(!MathIsValidNumber(score))
    {
+      LogOnnxErrorThrottled("OnnxRun returned NaN/Inf");
       outRiskPct=ComputeDynamicRiskPercent(0.0,true);
       return(ONNX_FailOpen);
    }
@@ -289,6 +374,9 @@ bool PassesONNXGate(const string direction,
    score=MathMax(0.0,MathMin(score,1.0));
    outScore=score;
    outRiskPct=ComputeDynamicRiskPercent(score,false);
+   if(VerboseDebugLogs)
+      PrintFormat("ONNX: score=%.3f threshold=%.3f direction=%s",
+                  score,MinONNXConfidence,direction);
    return(score>=MinONNXConfidence);
 }
 
@@ -315,37 +403,59 @@ void ReleaseONNXModel()
 }
 
 void TryEnterBuy(double slDistance,double tpDistance,
-                 double riskPct,datetime todayStart,datetime barTime)
+                 double riskPct,datetime todayStart,datetime serverNow,
+                 datetime barTime)
 {
    bool budgetOk=false;
-   double lot=CalculateLotSize(slDistance,riskPct,todayStart,budgetOk);
+   double lot=CalculateLotSize(slDistance,riskPct,todayStart,serverNow,budgetOk);
    if(!budgetOk || lot<=0.0)
+   {
+      LogSkipThrottled("BUY rejected by daily risk budget / lot calculation");
       return;
+   }
 
    double ask=SymbolInfoDouble(_Symbol,SYMBOL_ASK);
    double sl=NormalizeDouble(ask-slDistance,_Digits);
    double tp=NormalizeDouble(ask+tpDistance,_Digits);
-   if(IsStopLevelValid(ORDER_TYPE_BUY,ask,sl,tp) &&
-      trade.Buy(lot,_Symbol,ask,sl,tp,
+   if(!IsStopLevelValid(ORDER_TYPE_BUY,ask,sl,tp))
+   {
+      LogSkipThrottled("BUY rejected by IsStopLevelValid");
+      return;
+   }
+   if(trade.Buy(lot,_Symbol,ask,sl,tp,
                 StringFormat("GoldSwing Buy %.1f%%",riskPct)))
       lastBarTime=barTime;
+   else
+      PrintFormat("BUY failed: retcode=%d (%s)",trade.ResultRetcode(),
+                  trade.ResultRetcodeDescription());
 }
 
 void TryEnterSell(double slDistance,double tpDistance,
-                  double riskPct,datetime todayStart,datetime barTime)
+                  double riskPct,datetime todayStart,datetime serverNow,
+                  datetime barTime)
 {
    bool budgetOk=false;
-   double lot=CalculateLotSize(slDistance,riskPct,todayStart,budgetOk);
+   double lot=CalculateLotSize(slDistance,riskPct,todayStart,serverNow,budgetOk);
    if(!budgetOk || lot<=0.0)
+   {
+      LogSkipThrottled("SELL rejected by daily risk budget / lot calculation");
       return;
+   }
 
    double bid=SymbolInfoDouble(_Symbol,SYMBOL_BID);
    double sl=NormalizeDouble(bid+slDistance,_Digits);
    double tp=NormalizeDouble(bid-tpDistance,_Digits);
-   if(IsStopLevelValid(ORDER_TYPE_SELL,bid,sl,tp) &&
-      trade.Sell(lot,_Symbol,bid,sl,tp,
+   if(!IsStopLevelValid(ORDER_TYPE_SELL,bid,sl,tp))
+   {
+      LogSkipThrottled("SELL rejected by IsStopLevelValid");
+      return;
+   }
+   if(trade.Sell(lot,_Symbol,bid,sl,tp,
                  StringFormat("GoldSwing Sell %.1f%%",riskPct)))
       lastBarTime=barTime;
+   else
+      PrintFormat("SELL failed: retcode=%d (%s)",trade.ResultRetcode(),
+                  trade.ResultRetcodeDescription());
 }
 
 bool IsStopLevelValid(long type,double price,double sl,double tp)
@@ -358,12 +468,21 @@ bool IsStopLevelValid(long type,double price,double sl,double tp)
 }
 
 double CalculateLotSize(double slDistance,double riskPercent,
-                        datetime todayStart,bool &outBudgetOk)
+                        datetime todayStart,datetime serverNow,
+                        bool &outBudgetOk)
 {
    outBudgetOk=true;
    double balance=AccountInfoDouble(ACCOUNT_BALANCE);
    double riskAmount=balance*(riskPercent/100.0);
-   double dailyPnL=GetDailyProfit(todayStart)+GetFloatingProfit();
+   bool historyAvailable=false;
+   double dailyPnL=GetDailyProfit(todayStart,serverNow,historyAvailable)+
+                   GetFloatingProfit();
+   if(!historyAvailable)
+   {
+      outBudgetOk=false;
+      LogSkipThrottled("Daily history unavailable; refusing new entry");
+      return(0.0);
+   }
    double remainingBudget=DailyMaxLoss+dailyPnL;
 
    if(remainingBudget<=0.0)
@@ -382,9 +501,12 @@ double CalculateLotSize(double slDistance,double riskPercent,
       double tickValue=SymbolInfoDouble(_Symbol,SYMBOL_TRADE_TICK_VALUE);
       double tickSize=SymbolInfoDouble(_Symbol,SYMBOL_TRADE_TICK_SIZE);
       if(tickSize<=0.0 || tickValue<=0.0 || slDistance<=0.0)
-         lot=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MIN);
-      else
-         lot=riskAmount/(slDistance/tickSize*tickValue);
+      {
+         outBudgetOk=false;
+         LogSkipThrottled("Lot sizing unavailable: invalid tick value/size or stop distance");
+         return(0.0);
+      }
+      lot=riskAmount/(slDistance/tickSize*tickValue);
    }
 
    double normLot=NormalizeLot(lot);
@@ -468,7 +590,7 @@ bool IsEconomicCalendarPause(datetime now)
    if(!UseEconomicCalendarFilter)
       return(false);
    if(calendarFilterDisabled && now<calendarRetryTime)
-      return(false);
+      return(CalendarFailClosed);
 
    if(CalendarPauseMinutesBefore<0 || CalendarPauseMinutesAfter<0)
       return(true);
@@ -481,7 +603,7 @@ bool IsEconomicCalendarPause(datetime now)
    if(count<0)
    {
        int error=GetLastError();
-       if(now-lastCalendarErrorLog>=60)
+       if(lastCalendarErrorLog==0 || now-lastCalendarErrorLog>=60)
        {
           PrintFormat("Economic calendar query failed (error %d).",error);
           lastCalendarErrorLog=now;
@@ -497,7 +619,7 @@ bool IsEconomicCalendarPause(datetime now)
       if(!CalendarEventById(values[i].event_id,event))
       {
          int error=GetLastError();
-         if(now-lastCalendarErrorLog>=60)
+         if(lastCalendarErrorLog==0 || now-lastCalendarErrorLog>=60)
          {
             PrintFormat("Economic calendar event lookup failed (error %d).",error);
             lastCalendarErrorLog=now;
@@ -542,10 +664,18 @@ double GetFloatingProfit()
    return(profit);
 }
 
-double GetDailyProfit(datetime todayStart)
+double GetDailyProfit(datetime todayStart,datetime serverNow,
+                      bool &outHistoryAvailable)
 {
-   if(!HistorySelect(todayStart,TimeCurrent()))
+   ResetLastError();
+   if(!HistorySelect(todayStart,serverNow))
+   {
+      outHistoryAvailable=false;
+      LogSkipThrottled(StringFormat("HistorySelect failed (error=%d)",
+                                    GetLastError()));
       return(0.0);
+   }
+   outHistoryAvailable=true;
    double profit=0.0;
    for(int i=HistoryDealsTotal()-1;i>=0;i--)
    {
@@ -553,7 +683,8 @@ double GetDailyProfit(datetime todayStart)
       if(ticket>0 &&
          HistoryDealGetString(ticket,DEAL_SYMBOL)==_Symbol &&
          HistoryDealGetInteger(ticket,DEAL_MAGIC)==MagicNumber &&
-         HistoryDealGetInteger(ticket,DEAL_ENTRY)==DEAL_ENTRY_OUT)
+         (HistoryDealGetInteger(ticket,DEAL_ENTRY)==DEAL_ENTRY_OUT ||
+          HistoryDealGetInteger(ticket,DEAL_ENTRY)==DEAL_ENTRY_INOUT))
       {
          profit+=HistoryDealGetDouble(ticket,DEAL_PROFIT)+
                  HistoryDealGetDouble(ticket,DEAL_COMMISSION)+
