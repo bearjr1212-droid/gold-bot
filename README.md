@@ -166,11 +166,22 @@ Set `MT5_DIR`, `GOLDSWING_EA_SOURCE`, `GOLDSWING_WORK_DIR`, and optionally
 
 ## MetaTrader setup
 
-1. Compile the `.mq5` file in MetaEditor.
-2. Copy `gold_swing_model.onnx` to `MQL5/Files/`.
-3. Attach the EA to XAUUSD at the timeframe used for training.
-4. Disable `UseONNXModel` for initial EA-only testing.
-5. Validate with historical and forward testing before live use.
+On Windows, compile the EA against an installed MetaTrader 5 terminal:
+
+```powershell
+$env:MT5_DIR = "C:\Program Files\MetaTrader 5"
+.\scripts\compile_mql5.ps1
+```
+
+GitHub Actions runs the Python test suite and a Windows MetaEditor compile on
+pushes and pull requests. The Windows job downloads the official MetaQuotes
+installer, verifies its Authenticode signer, compiles the EA, and uploads the
+`.ex5` as a workflow artifact.
+
+1. Copy `gold_swing_model.onnx` to `MQL5/Files/`.
+2. Attach the EA to XAUUSD at the timeframe used for training.
+3. Disable `UseONNXModel` for initial EA-only testing.
+4. Validate with historical and forward testing before live use.
 
 With `VerboseDebugLogs` enabled, the EA reports spread and signal state once
 per new bar that passes the entry filters, throttles skip reasons to five

@@ -38,3 +38,48 @@ jobs:
 
       - name: Run Hugging Face dataset tests
         run: python test_hf_dataset.py
+
+  mql5-compile:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and install MetaTrader 5
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $installer = Join-Path $env:RUNNER_TEMP "mt5setup.exe"
+          $installDir = Join-Path $env:RUNNER_TEMP "MetaTrader5"
+          Invoke-WebRequest `
+            -Uri "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" `
+            -OutFile $installer
+
+          $signature = Get-AuthenticodeSignature -FilePath $installer
+          if ($signature.Status -ne "Valid" -or
+              $signature.SignerCertificate.Subject -notmatch "MetaQuotes") {
+            throw "MetaTrader installer signature is invalid or is not signed by MetaQuotes."
+          }
+
+          $install = Start-Process -FilePath $installer `
+            -ArgumentList @("/auto", "/path:$installDir") `
+            -PassThru -Wait
+          if ($install.ExitCode -ne 0) {
+            throw "MetaTrader installer failed with exit code $($install.ExitCode)."
+          }
+          if (-not (Test-Path (Join-Path $installDir "MetaEditor64.exe"))) {
+            throw "MetaTrader setup completed without installing MetaEditor64.exe."
+          }
+
+          "MT5_DIR=$installDir" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Compile the Expert Advisor
+        shell: pwsh
+        run: ./scripts/compile_mql5.ps1
+
+      - name: Upload compiled Expert Advisor
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoldSwing_HighRisk_4K_AI-ex5
+          path: ${{ runner.temp }}/MetaTrader5/MQL5/Experts/GoldSwing_HighRisk_4K_AI.ex5
+          if-no-files-found: error
