@@ -90,3 +90,4 @@ when the terminal has no calendar connection; `CalendarFailClosed` controls whet
 such errors block new entries. For a test run without calendar data, disable
 `UseEconomicCalendarFilter` and separately account for the news blackout in the
 test assumptions.
+"# gold-bot" 
