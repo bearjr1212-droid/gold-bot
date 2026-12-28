@@ -44,6 +44,25 @@ class MQLContractTests(unittest.TestCase):
         self.assertIn('StringSubstr(state,0,separator)!="ENABLED"', ea)
         self.assertIn("now-heartbeat>10", ea)
 
+    def test_ea_reports_entry_blocks_and_uses_server_day_history(self):
+        ea = (
+            ROOT / "advisors" / "GoldSwing_HighRisk_4K_AI.mq5"
+        ).read_text(encoding="utf-8")
+        self.assertIn('input bool VerboseDebugLogs=true;', ea)
+        self.assertIn("spreadUSD=%.5f buySignal=%s sellSignal=%s", ea)
+        self.assertIn('LogOnnxErrorThrottled("OnnxRun failed");', ea)
+        self.assertIn("trade.ResultRetcodeDescription()", ea)
+        self.assertIn("HistorySelect(todayStart,serverNow)", ea)
+        self.assertIn(
+            "HistoryDealGetInteger(ticket,DEAL_ENTRY)==DEAL_ENTRY_INOUT", ea
+        )
+        self.assertIn("if(!historyAvailable)\n      return;", ea)
+        self.assertIn(
+            "if(calendarFilterDisabled && now<calendarRetryTime)\n"
+            "      return(CalendarFailClosed);",
+            ea,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
