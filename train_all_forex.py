@@ -1,4 +1,5 @@
 import subprocess
+import argparse
 from pathlib import Path
 from datasets import load_dataset
 import pandas as pd
@@ -12,9 +13,17 @@ symbols = [
     "NZDCAD", "NZDCHF", "XAUUSD", "XAGUSD",
 ]
 
-for symbol in symbols:
-    csv_path = Path(f"{symbol}_M15.csv")
-    model_path = Path(f"{symbol.lower()}_swing_model.onnx")
+parser = argparse.ArgumentParser()
+parser.add_argument("--out-dir", type=Path, default=Path("."))
+parser.add_argument("--history-months", type=int, default=24)
+parser.add_argument("--symbols", nargs="*", default=symbols)
+args = parser.parse_args()
+
+args.out_dir.mkdir(parents=True, exist_ok=True)
+
+for symbol in args.symbols:
+    csv_path = args.out_dir / f"{symbol}_M15.csv"
+    model_path = args.out_dir / f"{symbol.lower()}_swing_model.onnx"
     if model_path.exists():
         print(f"SKIP {symbol}: model exists")
         continue
@@ -26,7 +35,16 @@ for symbol in symbols:
     df[["timestamp", "open", "high", "low", "close", "spread"]].to_csv(csv_path, index=False)
     print(f"TRAIN {symbol}")
     subprocess.run(
-        ["python", "train_gold_onnx.py", "--csv", str(csv_path), "--out", str(model_path), "--history-months", "24"],
+        [
+            "python",
+            "train_gold_onnx.py",
+            "--csv",
+            str(csv_path),
+            "--out",
+            str(model_path),
+            "--history-months",
+            str(args.history_months),
+        ],
         check=True,
     )
 print("DONE")

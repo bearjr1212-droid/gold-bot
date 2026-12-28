@@ -19,6 +19,7 @@ input int ATR_Period=14;
 input double ATR_SL_Multiplier=1.5;
 input double ATR_TP_Multiplier=3.0;
 input bool UseBreakEven=true;
+input bool UseExternalKillSwitch=true;
 
 input group "=== Safety & Execution Filters ==="
 input double MaxSpreadUSD=0.60;
@@ -138,6 +139,8 @@ void OnTick()
 
    if(UseBreakEven)
       ManageBreakEven();
+   if(UseExternalKillSwitch && IsExternalKillSwitchLocked())
+      return;
 
    datetime currentBarTime=iTime(_Symbol,_Period,0);
    if(currentBarTime==0 || currentBarTime==lastBarTime)
@@ -194,6 +197,21 @@ void OnTick()
            PassesONNXGate("SELL",fastEMA[1],slowEMA[1],rsi[0],atr[0],
                           spreadUSD,dt,onnxScore,tradeRiskPct))
       TryEnterSell(slDistance,tpDistance,tradeRiskPct,todayStart,currentBarTime);
+}
+
+bool IsExternalKillSwitchLocked()
+{
+   int handle=FileOpen("GoldBotKillSwitch.txt",FILE_READ|FILE_TXT|FILE_ANSI);
+   if(handle==INVALID_HANDLE)
+      return(true);
+   string state=FileReadString(handle);
+   FileClose(handle);
+   int separator=StringFind(state,":");
+   if(separator<0 || StringSubstr(state,0,separator)!="ENABLED")
+      return(true);
+   long heartbeat=StringToInteger(StringSubstr(state,separator+1));
+   long now=(long)TimeLocal();
+   return(heartbeat<=0 || now-heartbeat>10 || heartbeat-now>5);
 }
 
 bool InitONNXModel()
@@ -470,7 +488,7 @@ bool IsEconomicCalendarPause(datetime now)
        }
        calendarFilterDisabled=true;
        calendarRetryTime=now+3600;
-       return(false);
+       return(CalendarFailClosed);
    }
 
    for(int i=0;i<count;i++)

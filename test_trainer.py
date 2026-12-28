@@ -127,5 +127,70 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(selected_periods, sorted(set(expected)))
 
 
+class WalkForwardTests(unittest.TestCase):
+    def test_walk_forward_splits_are_chronological(self):
+        X = np.arange(300).reshape(-1, 1).astype(np.float32)
+        y = (np.arange(300) % 2).astype(np.int64)
+        splits = trainer.walk_forward_splits(X, y, 3)
+        self.assertEqual(len(splits), 3)
+        for X_train, X_test, y_train, y_test, test_indices in splits:
+            self.assertLess(len(X_train), len(X))
+            self.assertGreater(len(X_test), 0)
+            self.assertEqual(len(test_indices), len(X_test))
+            self.assertEqual(X_train[-1][0] < X_test[0][0], True)
+
+    def test_walk_forward_purges_overlapping_label_horizon(self):
+        X = np.arange(600).reshape(-1, 1).astype(np.float32)
+        y = (np.arange(600) % 2).astype(np.int64)
+        event_rows = np.arange(600) * 2
+        splits = trainer.walk_forward_splits(
+            X, y, 3, event_rows=event_rows, purge_bars=24
+        )
+        self.assertEqual(len(splits), 3)
+        for X_train, X_test, _, _, test_indices in splits:
+            first_test_row = event_rows[test_indices[0]]
+            self.assertLess(event_rows[int(X_train[-1][0])], first_test_row - 24)
+
+    def test_walk_forward_refuses_to_silently_drop_folds(self):
+        X = np.arange(60).reshape(-1, 1).astype(np.float32)
+        y = (np.arange(60) % 2).astype(np.int64)
+        with self.assertRaisesRegex(ValueError, "of 3 walk-forward folds"):
+            trainer.walk_forward_splits(X, y, 3)
+
+    def test_cost_adjusted_expectancy_penalizes_round_trip_cost(self):
+        y = np.array([1, 0, 1, 0])
+        probabilities = np.array([0.9, 0.8, 0.7, 0.2])
+        without_cost = trainer.cost_adjusted_expectancy(
+            y, probabilities, 0.60, 3.0, 1.5, 0.0
+        )
+        with_cost = trainer.cost_adjusted_expectancy(
+            y, probabilities, 0.60, 3.0, 1.5, 0.02
+        )
+        self.assertLess(with_cost, without_cost)
+
+    def test_non_overlapping_simulation_applies_costs_and_drawdown(self):
+        metrics = trainer.simulate_non_overlapping_trades(
+            y_true=np.array([1, 0, 0]),
+            probabilities=np.array([0.9, 0.8, 0.95]),
+            event_rows=np.array([0, 1, 30]),
+            spread_prices=np.array([0.2, 0.2, 0.2]),
+            atr_prices=np.array([2.0, 2.0, 2.0]),
+            threshold=0.6,
+            stop_r=1.5,
+            target_r=3.0,
+            slippage_price_per_side=0.05,
+            commission_r_per_roundtrip=0.01,
+            horizon_bars=24,
+        )
+        self.assertEqual(metrics["trades"], 2)
+        self.assertGreater(metrics["total_cost_r"], 0)
+        self.assertGreater(metrics["max_drawdown_r"], 0)
+
+    def test_calibration_error_is_zero_for_perfect_calibration(self):
+        y = np.array([0, 0, 1, 1])
+        probabilities = np.array([0.0, 0.0, 1.0, 1.0])
+        self.assertEqual(trainer.expected_calibration_error(y, probabilities), 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()

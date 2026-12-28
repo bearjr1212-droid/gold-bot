@@ -1,0 +1,49 @@
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parent
+
+
+class MQLContractTests(unittest.TestCase):
+    def test_calendar_fail_closed_is_applied_to_query_errors(self):
+        ea = (
+            ROOT / "advisors" / "GoldSwing_HighRisk_4K_AI.mq5"
+        ).read_text(encoding="utf-8")
+        self.assertIn("return(CalendarFailClosed);", ea)
+
+    def test_bridge_has_ready_handshake(self):
+        bridge = (ROOT / "mt5_bridge.py").read_text(encoding="utf-8")
+        gui = (ROOT / "mt5_gui.c").read_text(encoding="utf-8")
+        self.assertIn('"ready": True', bridge)
+        self.assertIn('strstr(resp, "\\"ready\\"")', gui)
+        self.assertIn("g_waiting_for_bridge", gui)
+        self.assertIn('separators=(",", ":")', bridge)
+
+    def test_machine_specific_paths_are_not_hardcoded(self):
+        files = [
+            ROOT / "run_gold_sweep.ps1",
+            ROOT / "convert_hf.py",
+            ROOT / "inspect_jsonl.py",
+        ]
+        for path in files:
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn(r"C:\Users\bearj", text)
+
+    def test_required_dependencies_are_declared(self):
+        requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+        self.assertIn("MetaTrader5", requirements)
+        self.assertIn("datasets", requirements)
+
+    def test_ea_external_kill_switch_fails_closed(self):
+        ea = (
+            ROOT / "advisors" / "GoldSwing_HighRisk_4K_AI.mq5"
+        ).read_text(encoding="utf-8")
+        self.assertIn("input bool UseExternalKillSwitch=true;", ea)
+        self.assertIn('FileOpen("GoldBotKillSwitch.txt"', ea)
+        self.assertIn('StringSubstr(state,0,separator)!="ENABLED"', ea)
+        self.assertIn("now-heartbeat>10", ea)
+
+
+if __name__ == "__main__":
+    unittest.main()

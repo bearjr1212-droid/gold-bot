@@ -1,13 +1,23 @@
+import argparse
 import json
 import csv
-import sys
 from pathlib import Path
 
-cache = Path(r"C:\Users\bearj\.cache\huggingface\hub\datasets--zhh001--xauusd-gold-price-historical-data-2004-2025\snapshots\888e158eec6404407a5ff5a3ba0ad1632f140225")
+parser = argparse.ArgumentParser()
+parser.add_argument(
+    "--cache",
+    type=Path,
+    required=True,
+    help="Snapshot directory containing XAU_15m_data.jsonl, XAU_5m_data.jsonl, and XAU_1m_data.jsonl",
+)
+parser.add_argument("--out-dir", type=Path, default=Path("."))
+args = parser.parse_args()
+cache = args.cache.resolve()
+args.out_dir.mkdir(parents=True, exist_ok=True)
 
 for tf_name, out_name in [("XAU_15m_data.jsonl", "XAUUSD_M15.csv"), ("XAU_5m_data.jsonl", "XAUUSD_M5.csv"), ("XAU_1m_data.jsonl", "XAUUSD_M1.csv")]:
     src = cache / tf_name
-    dst = Path(out_name)
+    dst = args.out_dir / out_name
     if not src.exists():
         print(f"SKIP {tf_name}: not found")
         continue
