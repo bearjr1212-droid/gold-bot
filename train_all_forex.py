@@ -30,4 +30,3 @@ for symbol in symbols:
         check=True,
     )
 print("DONE")
-PY

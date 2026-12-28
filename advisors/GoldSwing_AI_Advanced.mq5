@@ -43,11 +43,18 @@ input ENUM_CALENDAR_EVENT_IMPORTANCE MinimumCalendarImportance=CALENDAR_IMPORTAN
 input bool CalendarFailClosed=false;
 
 input group "=== ONNX AI Gate & Dynamic Sizing ==="
+input bool UseONNXModel=true;
 input bool UseAutoModelSelection=true;
 input string AutoModelSuffix="_swing_model.onnx";
 input string ONNXModelFile="gold_swing_model.onnx";
 input bool ONNXCommonFolder=false;
 input double MinONNXConfidence=0.60;
+input double MinCombinedProbability=0.55;
+input double WeightONNX=0.40;
+input double WeightTrend=0.20;
+input double WeightMomentum=0.15;
+input double WeightRSI=0.15;
+input double WeightEMA=0.10;
 input bool ONNX_FailOpen=false;
 input double MinRiskPercent=1.0;
 input double MaxRiskPercent=2.5;
@@ -58,10 +65,16 @@ int handleSlowEMA=INVALID_HANDLE;
 int handleRSI=INVALID_HANDLE;
 int handleATR=INVALID_HANDLE;
 int handleCustomTrend=INVALID_HANDLE;
+int handleMomentum=INVALID_HANDLE;
 void UpdateDynamicConfig(double atr);
 long onnxHandle=INVALID_HANDLE;
 bool onnxReady=false;
 string activeModelFile="";
+double lastCombinedProbability=0.0;
+double lastATR=0.0;
+double lastSpreadUSD=0.0;
+double lastTrendStrength=0.0;
+double lastMomentumStrength=0.0;
 double effectiveMaxSpreadUSD=0.0;
 datetime lastBarTime=0;
 datetime lastDayCheck=0;
@@ -80,7 +93,11 @@ trade.SetExpertMagicNumber(MagicNumber);
     trade.SetAsyncMode(false);
 
     if(UseAutoModelSelection)
-       activeModelFile=StringToLower(_Symbol)+AutoModelSuffix;
+    {
+       string symbolName=_Symbol;
+       StringToLower(symbolName);
+       activeModelFile=symbolName+AutoModelSuffix;
+    }
     else
        activeModelFile=ONNXModelFile;
     effectiveMaxSpreadUSD=MaxSpreadUSD;
@@ -101,10 +118,11 @@ handleFastEMA=iMA(_Symbol,_Period,FastEMA_Period,0,MODE_EMA,PRICE_CLOSE);
     handleRSI=iRSI(_Symbol,_Period,RSI_Period,PRICE_CLOSE);
     handleATR=iATR(_Symbol,_Period,ATR_Period);
     handleCustomTrend=iCustom(_Symbol,_Period,"GoldSwing_CustomTrend");
+    handleMomentum=iCustom(_Symbol,_Period,"GoldSwing_Momentum");
 
     if(handleFastEMA==INVALID_HANDLE || handleSlowEMA==INVALID_HANDLE ||
        handleRSI==INVALID_HANDLE || handleATR==INVALID_HANDLE ||
-       handleCustomTrend==INVALID_HANDLE)
+       handleCustomTrend==INVALID_HANDLE || handleMomentum==INVALID_HANDLE)
     {
       Print("Error creating indicator handles.");
       return(INIT_FAILED);
@@ -122,6 +140,7 @@ void OnDeinit(const int reason)
    IndicatorRelease(handleRSI);
    IndicatorRelease(handleATR);
     IndicatorRelease(handleCustomTrend);
+    IndicatorRelease(handleMomentum);
    ReleaseONNXModel();
 }
 
@@ -188,6 +207,11 @@ double fastEMA[3],slowEMA[3],rsi[1],atr[1];
     if(CopyBuffer(handleCustomTrend,0,1,2,customTrend)!=2)
        return;
 
+    double momentum[1];
+    ArraySetAsSeries(momentum,true);
+    if(CopyBuffer(handleMomentum,0,1,1,momentum)!=1)
+       return;
+
     double close1=iClose(_Symbol,_Period,1);
     if(close1==0.0)
        return;
@@ -196,26 +220,30 @@ double fastEMA[3],slowEMA[3],rsi[1],atr[1];
                    fastEMA[1]>slowEMA[1] &&
                    rsi[0]>50.0 && rsi[0]<72.0 &&
                    close1>fastEMA[1] &&
-                   customTrend[0]>customTrend[1];
+                   customTrend[0]>customTrend[1] &&
+                   momentum[0]>0.0;
     bool sellSignal=fastEMA[2]>=slowEMA[2] &&
                     fastEMA[1]<slowEMA[1] &&
                     rsi[0]<50.0 && rsi[0]>28.0 &&
                     close1<fastEMA[1] &&
-                    customTrend[0]<customTrend[1];
+                    customTrend[0]<customTrend[1] &&
+                    momentum[0]<0.0;
 
    double slDistance=atr[0]*ATR_SL_Multiplier;
    double tpDistance=atr[0]*ATR_TP_Multiplier;
    double onnxScore=0.0;
    double tradeRiskPct=RiskPercentPerTrade;
 
-   if(buySignal &&
-      PassesONNXGate("BUY",fastEMA[1],slowEMA[1],rsi[0],atr[0],
-                     spreadUSD,dt,onnxScore,tradeRiskPct))
-      TryEnterBuy(slDistance,tpDistance,tradeRiskPct,todayStart,currentBarTime);
-   else if(sellSignal &&
-           PassesONNXGate("SELL",fastEMA[1],slowEMA[1],rsi[0],atr[0],
-                          spreadUSD,dt,onnxScore,tradeRiskPct))
-      TryEnterSell(slDistance,tpDistance,tradeRiskPct,todayStart,currentBarTime);
+if(buySignal &&
+       PassesONNXGate("BUY",fastEMA[1],slowEMA[1],rsi[0],atr[0],
+                      spreadUSD,dt,customTrend[0],customTrend[1],
+                      momentum[0],onnxScore,tradeRiskPct))
+       TryEnterBuy(slDistance,tpDistance,tradeRiskPct,todayStart,currentBarTime);
+    else if(sellSignal &&
+            PassesONNXGate("SELL",fastEMA[1],slowEMA[1],rsi[0],atr[0],
+                           spreadUSD,dt,customTrend[0],customTrend[1],
+                           momentum[0],onnxScore,tradeRiskPct))
+       TryEnterSell(slDistance,tpDistance,tradeRiskPct,todayStart,currentBarTime);
 }
 
 bool InitONNXModel()
@@ -240,72 +268,111 @@ onnxHandle=OnnxCreate(activeModelFile,flags);
 }
 
 bool PassesONNXGate(const string direction,
-                    double fastEma,double slowEma,double rsi,
-                    double atr,double spreadUSD,const MqlDateTime &dt,
-                    double &outScore,double &outRiskPct)
+                     double fastEma,double slowEma,double rsi,
+                     double atr,double spreadUSD,const MqlDateTime &dt,
+                     double customTrend0,double customTrend1,double momentumValue,
+                     double &outScore,double &outRiskPct)
 {
-   outScore=0.0;
-   outRiskPct=RiskPercentPerTrade;
-   if(!UseONNXModel)
-      return(true);
+    outScore=0.0;
+    outRiskPct=RiskPercentPerTrade;
+    if(!UseONNXModel)
+       return(true);
 
-   if(!onnxReady)
-   {
-      if(!InitONNXModel())
-      {
-         outRiskPct=ComputeDynamicRiskPercent(0.0,true);
-         return(ONNX_FailOpen);
-      }
-      onnxReady=true;
-   }
+    if(!onnxReady)
+    {
+       if(!InitONNXModel())
+       {
+          outRiskPct=ComputeDynamicRiskPercent(0.0,true);
+          return(ONNX_FailOpen);
+       }
+       onnxReady=true;
+    }
 
-   double dirFlag=(direction=="BUY") ? 1.0 : -1.0;
-   double emaGapPct=(slowEma!=0.0) ?
-                    ((fastEma-slowEma)/slowEma)*100.0 : 0.0;
-   double rsiNorm=(rsi-50.0)/50.0;
-   double atrNorm=(slowEma!=0.0) ? (atr/slowEma)*100.0 : 0.0;
-   double spreadNorm=spreadUSD/MathMax(effectiveMaxSpreadUSD,0.01);
-   double hourNorm=dt.hour/23.0;
+    double dirFlag=(direction=="BUY") ? 1.0 : -1.0;
+    double emaGapPct=(slowEma!=0.0) ?
+                     ((fastEma-slowEma)/slowEma)*100.0 : 0.0;
+    double rsiNorm=(rsi-50.0)/50.0;
+    double atrNorm=(slowEma!=0.0) ? (atr/slowEma)*100.0 : 0.0;
+    double spreadNorm=spreadUSD/MathMax(effectiveMaxSpreadUSD,0.01);
+    double hourNorm=dt.hour/23.0;
 
-   matrixf x(1,6);
-   vectorf y(1);
-   x[0,0]=(float)dirFlag;
-   x[0,1]=(float)emaGapPct;
-   x[0,2]=(float)rsiNorm;
-   x[0,3]=(float)atrNorm;
-   x[0,4]=(float)spreadNorm;
-   x[0,5]=(float)hourNorm;
+    matrixf x(1,6);
+    vectorf y(1);
+    x[0,0]=(float)dirFlag;
+    x[0,1]=(float)emaGapPct;
+    x[0,2]=(float)rsiNorm;
+    x[0,3]=(float)atrNorm;
+    x[0,4]=(float)spreadNorm;
+    x[0,5]=(float)hourNorm;
 
-   ResetLastError();
-   if(!OnnxRun(onnxHandle,ONNX_NO_CONVERSION,x,y))
-   {
-      outRiskPct=ComputeDynamicRiskPercent(0.0,true);
-      return(ONNX_FailOpen);
-   }
+    ResetLastError();
+    if(!OnnxRun(onnxHandle,ONNX_NO_CONVERSION,x,y))
+    {
+       outRiskPct=ComputeDynamicRiskPercent(0.0,true);
+       return(ONNX_FailOpen);
+    }
 
-   double score=(double)y[0];
-   if(!MathIsValidNumber(score))
-   {
-      outRiskPct=ComputeDynamicRiskPercent(0.0,true);
-      return(ONNX_FailOpen);
-   }
+    double score=(double)y[0];
+    if(!MathIsValidNumber(score))
+    {
+       outRiskPct=ComputeDynamicRiskPercent(0.0,true);
+       return(ONNX_FailOpen);
+    }
 
-   score=MathMax(0.0,MathMin(score,1.0));
-   outScore=score;
-   outRiskPct=ComputeDynamicRiskPercent(score,false);
-   return(score>=MinONNXConfidence);
+    score=MathMax(0.0,MathMin(score,1.0));
+    outScore=score;
+
+    double trendProb=MathMax(0.0,MathMin(1.0,
+       0.5+(customTrend0-customTrend1)/MathMax(MathAbs(customTrend0)+MathAbs(customTrend1),1e-6)));
+    double momentumProb=MathMax(0.0,MathMin(1.0,
+       0.5+momentumValue/MathMax(MathAbs(momentumValue)+1.0,1e-6)));
+    double rsiProb=MathMax(0.0,MathMin(1.0,
+       (direction=="BUY") ? (rsi-50.0)/22.0 : (50.0-rsi)/22.0));
+    double emaProb=MathMax(0.0,MathMin(1.0,
+       (direction=="BUY") ? emaGapPct/2.0 : -emaGapPct/2.0));
+    double combinedProb=WeightONNX*score+
+                        WeightTrend*trendProb+
+                        WeightMomentum*momentumProb+
+                        WeightRSI*rsiProb+
+                        WeightEMA*emaProb;
+    double weightSum=WeightONNX+WeightTrend+WeightMomentum+WeightRSI+WeightEMA;
+    if(weightSum>0.0)
+       combinedProb/=weightSum;
+
+    lastCombinedProbability=combinedProb;
+    lastATR=atr;
+    lastSpreadUSD=spreadUSD;
+    lastTrendStrength=customTrend0-customTrend1;
+    lastMomentumStrength=momentumValue;
+
+    outRiskPct=ComputeDynamicRiskPercent(combinedProb,false);
+    return(score>=MinONNXConfidence && combinedProb>=MinCombinedProbability);
 }
 
 double ComputeDynamicRiskPercent(double score,bool usedFallback)
 {
-   if(usedFallback)
-      return(MathMax(0.1,MathMin(FallbackRiskPct,MaxRiskPercent)));
-   double denom=1.0-MinONNXConfidence;
-   if(denom<=1e-6)
-      return(MaxRiskPercent);
-   double t=MathMax(0.0,
-                    MathMin(1.0,(score-MinONNXConfidence)/denom));
-   return(MinRiskPercent+t*(MaxRiskPercent-MinRiskPercent));
+    if(usedFallback)
+       return(MathMax(0.1,MathMin(FallbackRiskPct,MaxRiskPercent)));
+    double probability=MathMax(score,lastCombinedProbability);
+    double denom=1.0-MinONNXConfidence;
+    double t=0.0;
+    if(denom>1e-6)
+       t=MathMax(0.0,MathMin(1.0,(probability-MinONNXConfidence)/denom));
+    double base=MinRiskPercent+t*(MaxRiskPercent-MinRiskPercent);
+
+    double trendBoost=MathMax(0.0,MathMin(0.5,
+       MathAbs(lastTrendStrength)/MathMax(MathAbs(lastTrendStrength)+1.0,1e-6)));
+    double momentumBoost=MathMax(0.0,MathMin(0.25,
+       MathAbs(lastMomentumStrength)/MathMax(MathAbs(lastMomentumStrength)+1.0,1e-6)));
+    double spreadPressure=MathMax(0.0,MathMin(1.0,
+       lastSpreadUSD/MathMax(effectiveMaxSpreadUSD,0.01)));
+    double spreadPenalty=0.5*spreadPressure;
+    double volatility=lastATR/MathMax(SymbolInfoDouble(_Symbol,SYMBOL_BID),0.0001);
+    double volatilityPenalty=MathMax(0.0,MathMin(0.5,volatility*2.0));
+
+    double risk=base*(1.0+trendBoost+momentumBoost)*(1.0-spreadPenalty)/(1.0+volatilityPenalty);
+    risk=MathMax(MinRiskPercent,MathMin(MaxRiskPercent,risk));
+    return(risk);
 }
 
 void ReleaseONNXModel()

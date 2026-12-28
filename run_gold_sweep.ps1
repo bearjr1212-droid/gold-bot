@@ -1,8 +1,8 @@
 param(
     [string]$Mt5Dir = "C:\Program Files\MetaTrader 5",
-    [string]$EaSource = "C:\Users\bearj\Desktop\GoldSwing_AI_project\GoldSwing_HighRisk_4K_AI.mq5",
+    [string]$EaSource = "C:\Users\bearj\Desktop\GoldSwing_AI_project\advisors\GoldSwing_AI_Advanced.mq5",
     [string]$PresetName = "GoldSwing_HighRisk_4K_AI.set",
-    [string]$Symbol = "XAUUSD",
+    [string]$Symbol = "EURUSD",
     [string]$Period = "M15",
     [string]$WorkDir = "C:\mt5_runs"
 )
@@ -14,12 +14,16 @@ $Mql5Root   = "C:\Users\bearj\AppData\Roaming\MetaQuotes\Terminal\D0E8209F77C8CF
 $ReportDir  = Join-Path $WorkDir "reports"
 
 New-Item -ItemType Directory -Force -Path $WorkDir, $ReportDir | Out-Null
-$expertDest = Join-Path $Mql5Root "Experts\Advisors\GoldSwing_HighRisk_4K_AI.ex5"
+$expertDest = Join-Path $Mql5Root "Experts\Advisors\GoldSwing_AI_Advanced.ex5"
 try {
     New-Item -ItemType Directory -Force -Path (Split-Path $expertDest) | Out-Null
     Copy-Item -LiteralPath ([System.IO.Path]::ChangeExtension($EaSource, ".ex5")) -Destination $expertDest -Force
+    $modelSource = "C:\Users\bearj\Desktop\GoldSwing_AI_project\models"
+    $modelDest = Join-Path $Mql5Root "Files"
+    New-Item -ItemType Directory -Force -Path $modelDest | Out-Null
+    Copy-Item -Path (Join-Path $modelSource "*.onnx") -Destination $modelDest -Force
 } catch {
-    Write-Warning "Could not install EA into MT5 data folder: $($_.Exception.Message)"
+    Write-Warning "Could not install EA/models into MT5 data folder: $($_.Exception.Message)"
 }
 
 $logPath = [System.IO.Path]::ChangeExtension($EaSource, ".log")
@@ -41,8 +45,7 @@ foreach ($w in $windows) {
 
 @"
 [Tester]
-Expert=Advisors\GoldSwing_HighRisk_4K_AI.ex5
-ExpertParameters=$PresetName
+Expert=Advisors\GoldSwing_AI_Advanced.ex5
 Symbol=$Symbol
 Period=$Period
 Model=1
