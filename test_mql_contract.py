@@ -63,6 +63,22 @@ class MQLContractTests(unittest.TestCase):
             ea,
         )
 
+    def test_windows_ci_compiles_ea_with_metaeditor(self):
+        workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(
+            encoding="utf-8"
+        )
+        compiler = (ROOT / "scripts" / "compile_mql5.ps1").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("mql5-compile:", workflow)
+        self.assertIn("runs-on: windows-latest", workflow)
+        self.assertIn("https://download.mql5.com/", workflow)
+        self.assertIn("Get-AuthenticodeSignature", workflow)
+        self.assertIn("scripts/compile_mql5.ps1", workflow)
+        self.assertIn('"/compile:`"$stagedSource`""', compiler)
+        self.assertIn('if ($logText -notmatch "Result:\\s*0 errors")', compiler)
+        self.assertIn("non-empty EX5 file", compiler)
+
 
 if __name__ == "__main__":
     unittest.main()
