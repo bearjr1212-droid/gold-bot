@@ -1,0 +1,15 @@
+; GoldSwing tester settings
+RiskPercentPerTrade=1.0||1.0||0.5||1.0||N
+FastEMA_Period=10||10||5||35||Y
+SlowEMA_Period=40||40||20||160||Y
+RSI_Period=14||7||7||21||Y
+ATR_Period=14||14||7||28||Y
+ATR_SL_Multiplier=1.0||1.0||0.5||2.5||Y
+ATR_TP_Multiplier=1.5||1.5||0.5||4.0||Y
+MinONNXConfidence=0.6||0.5||0.1||0.8||N
+UseONNXModel=true||false||0||true||N
+UseSessionFilter=false
+UseNewsPause=false
+UseEconomicCalendarFilter=false
+CalendarFailClosed=false
+FixedLotSize=0.0

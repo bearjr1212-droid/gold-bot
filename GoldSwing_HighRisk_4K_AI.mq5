@@ -40,7 +40,7 @@ input string EconomicCalendarCurrency="USD";
 input int CalendarPauseMinutesBefore=30;
 input int CalendarPauseMinutesAfter=30;
 input ENUM_CALENDAR_EVENT_IMPORTANCE MinimumCalendarImportance=CALENDAR_IMPORTANCE_HIGH;
-input bool CalendarFailClosed=true;
+input bool CalendarFailClosed=false;
 
 input group "=== ONNX AI Gate & Dynamic Sizing ==="
 input bool UseONNXModel=true;
@@ -62,6 +62,8 @@ datetime lastBarTime=0;
 datetime lastDayCheck=0;
 bool dailyLimitReached=false;
 datetime lastCalendarErrorLog=0;
+bool calendarFilterDisabled=false;
+datetime calendarRetryTime=0;
 
 const long ONNX_INPUT_SHAPE[]={1,6};
 const long ONNX_OUTPUT_SHAPE[]={1,1};
@@ -75,12 +77,11 @@ int OnInit()
    if(DailyMaxLoss<=0.0 || DailyProfitTarget<0.0 ||
       ATR_SL_Multiplier<=0.0 || ATR_TP_Multiplier<=0.0 ||
       MinONNXConfidence<0.0 || MinONNXConfidence>1.0 ||
-      MaxRiskPercent<MinRiskPercent ||
       CalendarPauseMinutesBefore<0 || CalendarPauseMinutesAfter<0 ||
       StartHour<0 || StartHour>23 || EndHour<0 || EndHour>23 ||
       NewsPauseStartHour<0 || NewsPauseStartHour>23 ||
       NewsPauseEndHour<0 || NewsPauseEndHour>23 ||
-      NewsPauseStartMin<0 || NewsPauseStartMin>59 ||
+      FastEMA_Period<=0 || SlowEMA_Period<=0 || FastEMA_Period>=SlowEMA_Period ||
       NewsPauseEndMin<0 || NewsPauseEndMin>59)
       return(INIT_PARAMETERS_INCORRECT);
 
@@ -446,6 +447,11 @@ bool IsNewsPauseWindow(const MqlDateTime &dt)
 
 bool IsEconomicCalendarPause(datetime now)
 {
+   if(!UseEconomicCalendarFilter)
+      return(false);
+   if(calendarFilterDisabled && now<calendarRetryTime)
+      return(false);
+
    if(CalendarPauseMinutesBefore<0 || CalendarPauseMinutesAfter<0)
       return(true);
 
@@ -456,13 +462,15 @@ bool IsEconomicCalendarPause(datetime now)
    int count=CalendarValueHistory(values,from,to,"",EconomicCalendarCurrency);
    if(count<0)
    {
-      int error=GetLastError();
-      if(now-lastCalendarErrorLog>=60)
-      {
-         PrintFormat("Economic calendar query failed (error %d).",error);
-         lastCalendarErrorLog=now;
-      }
-      return(CalendarFailClosed);
+       int error=GetLastError();
+       if(now-lastCalendarErrorLog>=60)
+       {
+          PrintFormat("Economic calendar query failed (error %d).",error);
+          lastCalendarErrorLog=now;
+       }
+       calendarFilterDisabled=true;
+       calendarRetryTime=now+3600;
+       return(false);
    }
 
    for(int i=0;i<count;i++)
@@ -480,10 +488,11 @@ bool IsEconomicCalendarPause(datetime now)
             return(true);
          continue;
       }
-      if(event.importance>=MinimumCalendarImportance)
-         return(true);
-   }
-   return(false);
+       if(event.importance>=MinimumCalendarImportance)
+          return(true);
+    }
+    calendarFilterDisabled=false;
+    return(false);
 }
 
 int CountOpenPositions()
