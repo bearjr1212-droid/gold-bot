@@ -173,6 +173,9 @@ $env:MT5_DIR = "C:\Program Files\MetaTrader 5"
 .\scripts\compile_mql5.ps1
 ```
 
+For a non-default terminal data location, also set `MT5_MQL5_ROOT` to that
+terminal's `MQL5` data directory.
+
 GitHub Actions runs the Python test suite and a Windows MetaEditor compile on
 pushes and pull requests. The Windows job downloads the official MetaQuotes
 installer, verifies its Authenticode signer, compiles the EA, and uploads the

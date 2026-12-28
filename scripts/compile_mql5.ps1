@@ -4,21 +4,36 @@ param(
     } else {
         Join-Path $env:ProgramFiles "MetaTrader 5"
     }),
+    [string]$Mql5Root = $env:MT5_MQL5_ROOT,
     [string]$EaSource = (Join-Path $PSScriptRoot "..\advisors\GoldSwing_HighRisk_4K_AI.mq5")
 )
 
 $ErrorActionPreference = "Stop"
 
 $metaEditor = Join-Path $Mt5Dir "MetaEditor64.exe"
-$mql5Root = Join-Path $Mt5Dir "MQL5"
-$expertDir = Join-Path $mql5Root "Experts"
-$tradeInclude = Join-Path $mql5Root "Include\Trade\Trade.mqh"
 
 if (-not (Test-Path -LiteralPath $metaEditor -PathType Leaf)) {
     throw "MetaEditor not found at '$metaEditor'. Set MT5_DIR to the MetaTrader 5 installation directory."
 }
+if (-not $Mql5Root) {
+    $terminalData = Join-Path $env:APPDATA "MetaQuotes\Terminal"
+    $dataDirectory = Get-ChildItem -LiteralPath $terminalData -Directory `
+        -ErrorAction SilentlyContinue |
+        Where-Object {
+            Test-Path (Join-Path $_.FullName "MQL5\Include\Trade\Trade.mqh")
+        } |
+        Select-Object -First 1
+    if ($dataDirectory) {
+        $Mql5Root = Join-Path $dataDirectory.FullName "MQL5"
+    } else {
+        $Mql5Root = Join-Path $Mt5Dir "MQL5"
+    }
+}
+
+$expertDir = Join-Path $Mql5Root "Experts"
+$tradeInclude = Join-Path $Mql5Root "Include\Trade\Trade.mqh"
 if (-not (Test-Path -LiteralPath $tradeInclude -PathType Leaf)) {
-    throw "MQL5 Trade include not found at '$tradeInclude'. The MetaTrader installation is incomplete."
+    throw "MQL5 Trade include not found at '$tradeInclude'. Start MetaTrader once or set MT5_MQL5_ROOT to its data MQL5 directory."
 }
 if (-not (Test-Path -LiteralPath $EaSource -PathType Leaf)) {
     throw "EA source not found at '$EaSource'."
@@ -33,7 +48,11 @@ $compileLog = [System.IO.Path]::ChangeExtension($stagedSource, ".log")
 Remove-Item -LiteralPath $compiledFile, $compileLog -Force -ErrorAction SilentlyContinue
 
 $process = Start-Process -FilePath $metaEditor `
-    -ArgumentList @("/compile:`"$stagedSource`"", "/log") `
+    -ArgumentList @(
+        "/compile:`"$stagedSource`"",
+        "/include:`"$Mql5Root`"",
+        "/log"
+    ) `
     -WorkingDirectory $Mt5Dir `
     -PassThru -Wait
 

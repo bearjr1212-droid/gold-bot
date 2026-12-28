@@ -77,7 +77,37 @@ jobs:
           }
 
           $installDir = Split-Path -Parent $metaEditor
+          $terminal = Join-Path $installDir "terminal64.exe"
+          $terminalProcess = Start-Process -FilePath $terminal -PassThru
+          try {
+            $terminalData = Join-Path $env:APPDATA "MetaQuotes\Terminal"
+            $mql5Root = $null
+            $deadline = (Get-Date).AddMinutes(2)
+            while (-not $mql5Root -and (Get-Date) -lt $deadline) {
+              $dataDirectory = Get-ChildItem -LiteralPath $terminalData `
+                -Directory -ErrorAction SilentlyContinue |
+                Where-Object {
+                  Test-Path (Join-Path $_.FullName "MQL5\Include\Trade\Trade.mqh")
+                } |
+                Select-Object -First 1
+              if ($dataDirectory) {
+                $mql5Root = Join-Path $dataDirectory.FullName "MQL5"
+              } else {
+                Start-Sleep -Seconds 2
+              }
+            }
+          } finally {
+            if (-not $terminalProcess.HasExited) {
+              $terminalProcess.Kill()
+              $terminalProcess.WaitForExit()
+            }
+          }
+          if (-not $mql5Root) {
+            throw "MetaTrader did not initialize its MQL5 data directory and Trade.mqh include."
+          }
+
           "MT5_DIR=$installDir" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "MT5_MQL5_ROOT=$mql5Root" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Compile the Expert Advisor
         shell: pwsh
@@ -87,5 +117,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: GoldSwing_HighRisk_4K_AI-ex5
-          path: ${{ runner.temp }}/MetaTrader5/MQL5/Experts/GoldSwing_HighRisk_4K_AI.ex5
+          path: ${{ env.MT5_MQL5_ROOT }}/Experts/GoldSwing_HighRisk_4K_AI.ex5
           if-no-files-found: error
