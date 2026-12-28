@@ -63,6 +63,13 @@ class MQLContractTests(unittest.TestCase):
             ea,
         )
 
+    def test_indicator_arrays_support_series_ordering(self):
+        ea = (
+            ROOT / "advisors" / "GoldSwing_HighRisk_4K_AI.mq5"
+        ).read_text(encoding="utf-8")
+        self.assertIn("double fastEMA[],slowEMA[],rsi[],atr[];", ea)
+        self.assertNotIn("double fastEMA[3]", ea)
+
     def test_windows_ci_compiles_ea_with_metaeditor(self):
         workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(
             encoding="utf-8"
@@ -76,7 +83,10 @@ class MQLContractTests(unittest.TestCase):
         self.assertIn("Get-AuthenticodeSignature", workflow)
         self.assertIn("scripts/compile_mql5.ps1", workflow)
         self.assertIn('"/compile:`"$stagedSource`""', compiler)
-        self.assertIn('if ($logText -notmatch "Result:\\s*0 errors")', compiler)
+        self.assertIn(
+            'if ($logText -notmatch "Result:\\s*0 errors,\\s*0 warnings")',
+            compiler,
+        )
         self.assertIn("non-empty EX5 file", compiler)
 
 

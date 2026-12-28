@@ -51,7 +51,6 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $installer = Join-Path $env:RUNNER_TEMP "mt5setup.exe"
-          $installDir = Join-Path $env:RUNNER_TEMP "MetaTrader5"
           Invoke-WebRequest `
             -Uri "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" `
             -OutFile $installer
@@ -63,16 +62,52 @@ jobs:
           }
 
           $install = Start-Process -FilePath $installer `
-            -ArgumentList @("/auto", "/path:$installDir") `
+            -ArgumentList @("/auto") `
             -PassThru -Wait
-          if ($install.ExitCode -ne 0) {
-            throw "MetaTrader installer failed with exit code $($install.ExitCode)."
+
+          $metaEditor = Join-Path $env:ProgramFiles "MetaTrader 5\MetaEditor64.exe"
+          if (-not (Test-Path -LiteralPath $metaEditor -PathType Leaf)) {
+            $metaEditor = Get-ChildItem -LiteralPath $env:ProgramFiles `
+              -Filter "MetaEditor64.exe" -File -Recurse `
+              -ErrorAction SilentlyContinue |
+              Select-Object -First 1 -ExpandProperty FullName
           }
-          if (-not (Test-Path (Join-Path $installDir "MetaEditor64.exe"))) {
-            throw "MetaTrader setup completed without installing MetaEditor64.exe."
+          if (-not $metaEditor) {
+            throw "MetaTrader setup exited with code $($install.ExitCode) and MetaEditor64.exe was not installed."
+          }
+
+          $installDir = Split-Path -Parent $metaEditor
+          $terminal = Join-Path $installDir "terminal64.exe"
+          $terminalProcess = Start-Process -FilePath $terminal -PassThru
+          try {
+            $terminalData = Join-Path $env:APPDATA "MetaQuotes\Terminal"
+            $mql5Root = $null
+            $deadline = (Get-Date).AddMinutes(2)
+            while (-not $mql5Root -and (Get-Date) -lt $deadline) {
+              $dataDirectory = Get-ChildItem -LiteralPath $terminalData `
+                -Directory -ErrorAction SilentlyContinue |
+                Where-Object {
+                  Test-Path (Join-Path $_.FullName "MQL5\Include\Trade\Trade.mqh")
+                } |
+                Select-Object -First 1
+              if ($dataDirectory) {
+                $mql5Root = Join-Path $dataDirectory.FullName "MQL5"
+              } else {
+                Start-Sleep -Seconds 2
+              }
+            }
+          } finally {
+            if (-not $terminalProcess.HasExited) {
+              $terminalProcess.Kill()
+              $terminalProcess.WaitForExit()
+            }
+          }
+          if (-not $mql5Root) {
+            throw "MetaTrader did not initialize its MQL5 data directory and Trade.mqh include."
           }
 
           "MT5_DIR=$installDir" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "MT5_MQL5_ROOT=$mql5Root" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Compile the Expert Advisor
         shell: pwsh
@@ -82,5 +117,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: GoldSwing_HighRisk_4K_AI-ex5
-          path: ${{ runner.temp }}/MetaTrader5/MQL5/Experts/GoldSwing_HighRisk_4K_AI.ex5
+          path: ${{ env.MT5_MQL5_ROOT }}/Experts/GoldSwing_HighRisk_4K_AI.ex5
           if-no-files-found: error
