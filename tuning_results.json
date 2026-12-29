@@ -1,0 +1,1133 @@
+{
+  "selection_policy": "highest mean purged walk-forward net expectancy among configs with enough trades",
+  "holdout_used_for_selection": false,
+  "selected": {
+    "config": {
+      "label_mode": "intrabar",
+      "horizon": 24,
+      "sl": 1.5,
+      "tp": 3.0,
+      "model_kwargs": {
+        "model_type": "classifier"
+      },
+      "candidate_mode": "crossover"
+    },
+    "data": {
+      "samples": 2087,
+      "positive_rate": 0.3579300431241016,
+      "selection_samples": 1667,
+      "holdout_samples": 418,
+      "spread_source": "assumed"
+    },
+    "walk_forward": {
+      "folds": [
+        {
+          "roc_auc": 0.477372090275316,
+          "pr_auc": 0.3346587697007306,
+          "brier": 0.255391546324212,
+          "ece": 0.1324395197592016,
+          "trades": 49,
+          "expectancy_r": -0.35180175433923466,
+          "total_net_r": -17.2382859626225,
+          "max_drawdown_r": 21.766576049384526
+        },
+        {
+          "roc_auc": 0.5377964141122035,
+          "pr_auc": 0.3890684459571219,
+          "brier": 0.22208720398405016,
+          "ece": 0.03733308204045867,
+          "trades": 3,
+          "expectancy_r": 1.2895409156715434,
+          "total_net_r": 3.86862274701463,
+          "max_drawdown_r": 0.0
+        },
+        {
+          "roc_auc": 0.5402956869719875,
+          "pr_auc": 0.4253647333059098,
+          "brier": 0.23658727370864288,
+          "ece": 0.07121344756078568,
+          "trades": 0,
+          "expectancy_r": NaN,
+          "total_net_r": 0.0,
+          "max_drawdown_r": 0.0
+        },
+        {
+          "roc_auc": 0.4624856815578465,
+          "pr_auc": 0.3412724266311142,
+          "brier": 0.23470054134998092,
+          "ece": 0.04470607170639987,
+          "trades": 1,
+          "expectancy_r": 1.902865814219318,
+          "total_net_r": 1.902865814219318,
+          "max_drawdown_r": 0.0
+        },
+        {
+          "roc_auc": 0.49727613210759286,
+          "pr_auc": 0.35659157473003766,
+          "brier": 0.23449187677130487,
+          "ece": 0.01220593233573093,
+          "trades": 0,
+          "expectancy_r": NaN,
+          "total_net_r": 0.0,
+          "max_drawdown_r": 0.0
+        }
+      ],
+      "walk_forward_mean_auc": 0.5030452010049892,
+      "walk_forward_min_auc": 0.4624856815578465,
+      "walk_forward_mean_expectancy_r": 0.9468683251838756,
+      "total_trades": 53,
+      "threshold": 0.5700000000000001,
+      "default_threshold": 0.6,
+      "default_threshold_metrics": {
+        "folds": [
+          {
+            "roc_auc": 0.477372090275316,
+            "pr_auc": 0.3346587697007306,
+            "brier": 0.255391546324212,
+            "ece": 0.1324395197592016,
+            "trades": 49,
+            "expectancy_r": -0.35180175433923466,
+            "total_net_r": -17.2382859626225,
+            "max_drawdown_r": 21.766576049384526
+          },
+          {
+            "roc_auc": 0.5377964141122035,
+            "pr_auc": 0.3890684459571219,
+            "brier": 0.22208720398405016,
+            "ece": 0.03733308204045867,
+            "trades": 3,
+            "expectancy_r": 1.2895409156715434,
+            "total_net_r": 3.86862274701463,
+            "max_drawdown_r": 0.0
+          },
+          {
+            "roc_auc": 0.5402956869719875,
+            "pr_auc": 0.4253647333059098,
+            "brier": 0.23658727370864288,
+            "ece": 0.07121344756078568,
+            "trades": 0,
+            "expectancy_r": NaN,
+            "total_net_r": 0.0,
+            "max_drawdown_r": 0.0
+          },
+          {
+            "roc_auc": 0.4624856815578465,
+            "pr_auc": 0.3412724266311142,
+            "brier": 0.23470054134998092,
+            "ece": 0.04470607170639987,
+            "trades": 1,
+            "expectancy_r": 1.902865814219318,
+            "total_net_r": 1.902865814219318,
+            "max_drawdown_r": 0.0
+          },
+          {
+            "roc_auc": 0.49727613210759286,
+            "pr_auc": 0.35659157473003766,
+            "brier": 0.23449187677130487,
+            "ece": 0.01220593233573093,
+            "trades": 0,
+            "expectancy_r": NaN,
+            "total_net_r": 0.0,
+            "max_drawdown_r": 0.0
+          }
+        ],
+        "walk_forward_mean_auc": 0.5030452010049892,
+        "walk_forward_min_auc": 0.4624856815578465,
+        "walk_forward_mean_expectancy_r": 0.9468683251838756,
+        "total_trades": 53
+      },
+      "threshold_source": "walk_forward"
+    },
+    "final_holdout": {
+      "samples": 418,
+      "positive_rate": 0.35645933014354064,
+      "roc_auc": 0.4952970235273571,
+      "pr_auc": 0.36466356448345894,
+      "brier": 0.2484015598441809,
+      "ece": 0.11796631626720123,
+      "trades": 42,
+      "total_net_r": -5.111034108244285,
+      "expectancy_r": -0.12169128829153054,
+      "win_rate": 0.30952380952380953,
+      "profit_factor": 0.8091854955253742,
+      "max_drawdown_r": 12.414561601975276,
+      "total_cost_r": 2.1207188996799844,
+      "threshold": 0.5700000000000001
+    }
+  },
+  "experiments": [
+    {
+      "config": {
+        "label_mode": "intrabar",
+        "horizon": 24,
+        "sl": 1.5,
+        "tp": 3.0,
+        "model_kwargs": {
+          "model_type": "classifier"
+        },
+        "candidate_mode": "crossover"
+      },
+      "data": {
+        "samples": 2087,
+        "positive_rate": 0.3579300431241016,
+        "selection_samples": 1667,
+        "holdout_samples": 418,
+        "spread_source": "assumed"
+      },
+      "walk_forward": {
+        "folds": [
+          {
+            "roc_auc": 0.477372090275316,
+            "pr_auc": 0.3346587697007306,
+            "brier": 0.255391546324212,
+            "ece": 0.1324395197592016,
+            "trades": 49,
+            "expectancy_r": -0.35180175433923466,
+            "total_net_r": -17.2382859626225,
+            "max_drawdown_r": 21.766576049384526
+          },
+          {
+            "roc_auc": 0.5377964141122035,
+            "pr_auc": 0.3890684459571219,
+            "brier": 0.22208720398405016,
+            "ece": 0.03733308204045867,
+            "trades": 3,
+            "expectancy_r": 1.2895409156715434,
+            "total_net_r": 3.86862274701463,
+            "max_drawdown_r": 0.0
+          },
+          {
+            "roc_auc": 0.5402956869719875,
+            "pr_auc": 0.4253647333059098,
+            "brier": 0.23658727370864288,
+            "ece": 0.07121344756078568,
+            "trades": 0,
+            "expectancy_r": NaN,
+            "total_net_r": 0.0,
+            "max_drawdown_r": 0.0
+          },
+          {
+            "roc_auc": 0.4624856815578465,
+            "pr_auc": 0.3412724266311142,
+            "brier": 0.23470054134998092,
+            "ece": 0.04470607170639987,
+            "trades": 1,
+            "expectancy_r": 1.902865814219318,
+            "total_net_r": 1.902865814219318,
+            "max_drawdown_r": 0.0
+          },
+          {
+            "roc_auc": 0.49727613210759286,
+            "pr_auc": 0.35659157473003766,
+            "brier": 0.23449187677130487,
+            "ece": 0.01220593233573093,
+            "trades": 0,
+            "expectancy_r": NaN,
+            "total_net_r": 0.0,
+            "max_drawdown_r": 0.0
+          }
+        ],
+        "walk_forward_mean_auc": 0.5030452010049892,
+        "walk_forward_min_auc": 0.4624856815578465,
+        "walk_forward_mean_expectancy_r": 0.9468683251838756,
+        "total_trades": 53,
+        "threshold": 0.5700000000000001,
+        "default_threshold": 0.6,
+        "default_threshold_metrics": {
+          "folds": [
+            {
+              "roc_auc": 0.477372090275316,
+              "pr_auc": 0.3346587697007306,
+              "brier": 0.255391546324212,
+              "ece": 0.1324395197592016,
+              "trades": 49,
+              "expectancy_r": -0.35180175433923466,
+              "total_net_r": -17.2382859626225,
+              "max_drawdown_r": 21.766576049384526
+            },
+            {
+              "roc_auc": 0.5377964141122035,
+              "pr_auc": 0.3890684459571219,
+              "brier": 0.22208720398405016,
+              "ece": 0.03733308204045867,
+              "trades": 3,
+              "expectancy_r": 1.2895409156715434,
+              "total_net_r": 3.86862274701463,
+              "max_drawdown_r": 0.0
+            },
+            {
+              "roc_auc": 0.5402956869719875,
+              "pr_auc": 0.4253647333059098,
+              "brier": 0.23658727370864288,
+              "ece": 0.07121344756078568,
+              "trades": 0,
+              "expectancy_r": NaN,
+              "total_net_r": 0.0,
+              "max_drawdown_r": 0.0
+            },
+            {
+              "roc_auc": 0.4624856815578465,
+              "pr_auc": 0.3412724266311142,
+              "brier": 0.23470054134998092,
+              "ece": 0.04470607170639987,
+              "trades": 1,
+              "expectancy_r": 1.902865814219318,
+              "total_net_r": 1.902865814219318,
+              "max_drawdown_r": 0.0
+            },
+            {
+              "roc_auc": 0.49727613210759286,
+              "pr_auc": 0.35659157473003766,
+              "brier": 0.23449187677130487,
+              "ece": 0.01220593233573093,
+              "trades": 0,
+              "expectancy_r": NaN,
+              "total_net_r": 0.0,
+              "max_drawdown_r": 0.0
+            }
+          ],
+          "walk_forward_mean_auc": 0.5030452010049892,
+          "walk_forward_min_auc": 0.4624856815578465,
+          "walk_forward_mean_expectancy_r": 0.9468683251838756,
+          "total_trades": 53
+        },
+        "threshold_source": "walk_forward"
+      }
+    },
+    {
+      "config": {
+        "label_mode": "intrabar",
+        "horizon": 12,
+        "sl": 1.5,
+        "tp": 3.0,
+        "model_kwargs": {
+          "model_type": "classifier"
+        },
+        "candidate_mode": "crossover"
+      },
+      "data": {
+        "samples": 2087,
+        "positive_rate": 0.38428366075706755,
+        "selection_samples": 1669,
+        "holdout_samples": 418,
+        "spread_source": "assumed"
+      },
+      "walk_forward": {
+        "folds": [
+          {
+            "roc_auc": 0.49350907029478464,
+            "pr_auc": 0.3507140192766672,
+            "brier": 0.24983591167429067,
+            "ece": 0.09071320396275183,
+            "trades": 8,
+            "expectancy_r": 0.10488473589372399,
+            "total_net_r": 0.8390778871497919,
+            "max_drawdown_r": 2.232890911833299
+          },
+          {
+            "roc_auc": 0.4911368015414258,
+            "pr_auc": 0.37354659121725753,
+            "brier": 0.2564254397569088,
+            "ece": 0.10260833860587458,
+            "trades": 11,
+            "expectancy_r": 0.05224400024827303,
+            "total_net_r": 0.5746840027310034,
+            "max_drawdown_r": 3.1711647462700556
+          },
+          {
+            "roc_auc": 0.49931917211328974,
+            "pr_auc": 0.4005240078215853,
+            "brier": 0.24133792830851888,
+            "ece": 0.06027264678577163,
+            "trades": 0,
+            "expectancy_r": NaN,
+            "total_net_r": 0.0,
+            "max_drawdown_r": 0.0
+          },
+          {
+            "roc_auc": 0.4924291938997822,
+            "pr_auc": 0.396449078509635,
+            "brier": 0.23812784082691063,
+            "ece": 0.03092919926151226,
+            "trades": 0,
+            "expectancy_r": NaN,
+            "total_net_r": 0.0,
+            "max_drawdown_r": 0.0
+          },
+          {
+            "roc_auc": 0.46329033285555027,
+            "pr_auc": 0.41032733274885974,
+            "brier": 0.2486731178650822,
+            "ece": 0.0783620788311544,
+            "trades": 2,
+            "expectancy_r": 0.27653980355554925,
+            "total_net_r": 0.5530796071110985,
+            "max_drawdown_r": 0.0
+          }
+        ],
+        "walk_forward_mean_auc": 0.48793691414096657,
+        "walk_forward_min_auc": 0.46329033285555027,
+        "walk_forward_mean_expectancy_r": 0.1445561798991821,
+        "total_trades": 21,
+        "threshold": 0.7000000000000002,
+        "default_threshold": 0.6,
+        "default_threshold_metrics": {
+          "folds": [
+            {
+              "roc_auc": 0.49350907029478464,
+              "pr_auc": 0.3507140192766672,
+              "brier": 0.24983591167429067,
+              "ece": 0.09071320396275183,
+              "trades": 8,
+              "expectancy_r": 0.10488473589372399,
+              "total_net_r": 0.8390778871497919,
+              "max_drawdown_r": 2.232890911833299
+            },
+            {
+              "roc_auc": 0.4911368015414258,
+              "pr_auc": 0.37354659121725753,
+              "brier": 0.2564254397569088,
+              "ece": 0.10260833860587458,
+              "trades": 12,
+              "expectancy_r": -0.04452489237587387,
+              "total_net_r": -0.5342987085104864,
+              "max_drawdown_r": 4.2801474575115455
+            },
+            {
+              "roc_auc": 0.49931917211328974,
+              "pr_auc": 0.4005240078215853,
+              "brier": 0.24133792830851888,
+              "ece": 0.06027264678577163,
+              "trades": 0,
+              "expectancy_r": NaN,
+              "total_net_r": 0.0,
+              "max_drawdown_r": 0.0
+            },
+            {
+              "roc_auc": 0.4924291938997822,
+              "pr_auc": 0.396449078509635,
+              "brier": 0.23812784082691063,
+              "ece": 0.03092919926151226,
+              "trades": 0,
+              "expectancy_r": NaN,
+              "total_net_r": 0.0,
+              "max_drawdown_r": 0.0
+            },
+            {
+              "roc_auc": 0.46329033285555027,
+              "pr_auc": 0.41032733274885974,
+              "brier": 0.2486731178650822,
+              "ece": 0.0783620788311544,
+              "trades": 2,
+              "expectancy_r": 0.27653980355554925,
+              "total_net_r": 0.5530796071110985,
+              "max_drawdown_r": 0.0
+            }
+          ],
+          "walk_forward_mean_auc": 0.48793691414096657,
+          "walk_forward_min_auc": 0.46329033285555027,
+          "walk_forward_mean_expectancy_r": 0.1122998823577998,
+          "total_trades": 22
+        },
+        "threshold_source": "walk_forward"
+      }
+    },
+    {
+      "config": {
+        "label_mode": "intrabar",
+        "horizon": 6,
+        "sl": 1.5,
+        "tp": 3.0,
+        "model_kwargs": {
+          "model_type": "classifier"
+        },
+        "candidate_mode": "crossover"
+      },
+      "data": {
+        "samples": 2087,
+        "positive_rate": 0.4355534259702923,
+        "selection_samples": 1669,
+        "holdout_samples": 418,
+        "spread_source": "assumed"
+      },
+      "walk_forward": {
+        "folds": [
+          {
+            "roc_auc": 0.49229381865879657,
+            "pr_auc": 0.40420617745815796,
+            "brier": 0.27569831544964307,
+            "ece": 0.14800918922718026,
+            "trades": 230,
+            "expectancy_r": -0.2770987851816767,
+            "total_net_r": -63.73272059178562,
+            "max_drawdown_r": 67.47691265189536
+          },
+          {
+            "roc_auc": 0.5,
+            "pr_auc": 0.4568345323741007,
+            "brier": 0.2524829062369939,
+            "ece": 0.06592544146500973,
+            "trades": 0,
+            "expectancy_r": NaN,
+            "total_net_r": 0.0,
+            "max_drawdown_r": 0.0
+          },
+          {
+            "roc_auc": 0.5590440740141338,
+            "pr_auc": 0.4309912840735847,
+            "brier": 0.23796801148204405,
+            "ece": 0.028824385826890318,
+            "trades": 6,
+            "expectancy_r": -0.010773156672911788,
+            "total_net_r": -0.06463894003747073,
+            "max_drawdown_r": 1.2698480002088868
+          },
+          {
+            "roc_auc": 0.530631204544248,
+            "pr_auc": 0.4364728502659537,
+            "brier": 0.24484318327595753,
+            "ece": 0.0525700698213459,
+            "trades": 0,
+            "expectancy_r": NaN,
+            "total_net_r": 0.0,
+            "max_drawdown_r": 0.0
+          },
+          {
+            "roc_auc": 0.522363721074701,
+            "pr_auc": 0.5058252458533408,
+            "brier": 0.26193359268584804,
+            "ece": 0.08186959130176938,
+            "trades": 5,
+            "expectancy_r": -0.2527324594517652,
+            "total_net_r": -1.263662297258826,
+            "max_drawdown_r": 1.924293172456365
+          }
+        ],
+        "walk_forward_mean_auc": 0.5208665636583758,
+        "walk_forward_min_auc": 0.49229381865879657,
+        "walk_forward_mean_expectancy_r": -0.1802014671021179,
+        "total_trades": 241,
+        "threshold": 0.45,
+        "default_threshold": 0.6,
+        "default_threshold_metrics": {
+          "folds": [
+            {
+              "roc_auc": 0.49229381865879657,
+              "pr_auc": 0.40420617745815796,
+              "brier": 0.27569831544964307,
+              "ece": 0.14800918922718026,
+              "trades": 23,
+              "expectancy_r": -0.06688566035136562,
+              "total_net_r": -1.5383701880814096,
+              "max_drawdown_r": 4.588255764877125
+            },
+            {
+              "roc_auc": 0.5,
+              "pr_auc": 0.4568345323741007,
+              "brier": 0.2524829062369939,
+              "ece": 0.06592544146500973,
+              "trades": 0,
+              "expectancy_r": NaN,
+              "total_net_r": 0.0,
+              "max_drawdown_r": 0.0
+            },
+            {
+              "roc_auc": 0.5590440740141338,
+              "pr_auc": 0.4309912840735847,
+              "brier": 0.23796801148204405,
+              "ece": 0.028824385826890318,
+              "trades": 0,
+              "expectancy_r": NaN,
+              "total_net_r": 0.0,
+              "max_drawdown_r": 0.0
+            },
+            {
+              "roc_auc": 0.530631204544248,
+              "pr_auc": 0.4364728502659537,
+              "brier": 0.24484318327595753,
+              "ece": 0.0525700698213459,
+              "trades": 0,
+              "expectancy_r": NaN,
+              "total_net_r": 0.0,
+              "max_drawdown_r": 0.0
+            },
+            {
+              "roc_auc": 0.522363721074701,
+              "pr_auc": 0.5058252458533408,
+              "brier": 0.26193359268584804,
+              "ece": 0.08186959130176938,
+              "trades": 2,
+              "expectancy_r": -0.5458453469677732,
+              "total_net_r": -1.0916906939355464,
+              "max_drawdown_r": 1.0916906939355464
+            }
+          ],
+          "walk_forward_mean_auc": 0.5208665636583758,
+          "walk_forward_min_auc": 0.49229381865879657,
+          "walk_forward_mean_expectancy_r": -0.3063655036595694,
+          "total_trades": 25
+        },
+        "threshold_source": "walk_forward"
+      }
+    },
+    {
+      "config": {
+        "label_mode": "intrabar",
+        "horizon": 24,
+        "sl": 1.0,
+        "tp": 2.0,
+        "model_kwargs": {
+          "model_type": "classifier"
+        },
+        "candidate_mode": "crossover"
+      },
+      "data": {
+        "samples": 2087,
+        "positive_rate": 0.3310972688068999,
+        "selection_samples": 1667,
+        "holdout_samples": 418,
+        "spread_source": "assumed"
+      },
+      "walk_forward": {
+        "folds": [
+          {
+            "roc_auc": 0.47804515745692217,
+            "pr_auc": 0.31842790462756815,
+            "brier": 0.22657566080512312,
+            "ece": 0.07408703933516449,
+            "trades": 0,
+            "expectancy_r": NaN,
+            "total_net_r": 0.0,
+            "max_drawdown_r": 0.0
+          },
+          {
+            "roc_auc": 0.5074509116409538,
+            "pr_auc": 0.33911249558518647,
+            "brier": 0.223767307289237,
+            "ece": 0.01843057355347462,
+            "trades": 0,
+            "expectancy_r": NaN,
+            "total_net_r": 0.0,
+            "max_drawdown_r": 0.0
+          },
+          {
+            "roc_auc": 0.5153346254702997,
+            "pr_auc": 0.3692358124241589,
+            "brier": 0.2456640123336811,
+            "ece": 0.07779334758673256,
+            "trades": 36,
+            "expectancy_r": -0.20880537798349155,
+            "total_net_r": -7.516993607405695,
+            "max_drawdown_r": 12.370131788566521
+          },
+          {
+            "roc_auc": 0.4796497728902702,
+            "pr_auc": 0.3124437399626341,
+            "brier": 0.2234821928943059,
+            "ece": 0.042559332061181024,
+            "trades": 0,
+            "expectancy_r": NaN,
+            "total_net_r": 0.0,
+            "max_drawdown_r": 0.0
+          },
+          {
+            "roc_auc": 0.5478903693314633,
+            "pr_auc": 0.3605377903569388,
+            "brier": 0.22908095945512022,
+            "ece": 0.03590667142612606,
+            "trades": 5,
+            "expectancy_r": -0.566346995920016,
+            "total_net_r": -2.83173497960008,
+            "max_drawdown_r": 4.733789947629687
+          }
+        ],
+        "walk_forward_mean_auc": 0.5056741673579819,
+        "walk_forward_min_auc": 0.47804515745692217,
+        "walk_forward_mean_expectancy_r": -0.3875761869517538,
+        "total_trades": 41,
+        "threshold": 0.47000000000000003,
+        "default_threshold": 0.6,
+        "default_threshold_metrics": {
+          "folds": [
+            {
+              "roc_auc": 0.47804515745692217,
+              "pr_auc": 0.31842790462756815,
+              "brier": 0.22657566080512312,
+              "ece": 0.07408703933516449,
+              "trades": 0,
+              "expectancy_r": NaN,
+              "total_net_r": 0.0,
+              "max_drawdown_r": 0.0
+            },
+            {
+              "roc_auc": 0.5074509116409538,
+              "pr_auc": 0.33911249558518647,
+              "brier": 0.223767307289237,
+              "ece": 0.01843057355347462,
+              "trades": 0,
+              "expectancy_r": NaN,
+              "total_net_r": 0.0,
+              "max_drawdown_r": 0.0
+            },
+            {
+              "roc_auc": 0.5153346254702997,
+              "pr_auc": 0.3692358124241589,
+              "brier": 0.2456640123336811,
+              "ece": 0.07779334758673256,
+              "trades": 3,
+              "expectancy_r": -1.3140209476823514,
+              "total_net_r": -3.9420628430470543,
+              "max_drawdown_r": 3.9420628430470543
+            },
+            {
+              "roc_auc": 0.4796497728902702,
+              "pr_auc": 0.3124437399626341,
+              "brier": 0.2234821928943059,
+              "ece": 0.042559332061181024,
+              "trades": 0,
+              "expectancy_r": NaN,
+              "total_net_r": 0.0,
+              "max_drawdown_r": 0.0
+            },
+            {
+              "roc_auc": 0.5478903693314633,
+              "pr_auc": 0.3605377903569388,
+              "brier": 0.22908095945512022,
+              "ece": 0.03590667142612606,
+              "trades": 2,
+              "expectancy_r": -1.216455138081919,
+              "total_net_r": -2.432910276163838,
+              "max_drawdown_r": 2.432910276163838
+            }
+          ],
+          "walk_forward_mean_auc": 0.5056741673579819,
+          "walk_forward_min_auc": 0.47804515745692217,
+          "walk_forward_mean_expectancy_r": -1.2652380428821353,
+          "total_trades": 5
+        },
+        "threshold_source": "walk_forward"
+      }
+    },
+    {
+      "config": {
+        "label_mode": "close",
+        "horizon": 24,
+        "sl": 1.5,
+        "tp": 3.0,
+        "model_kwargs": {
+          "model_type": "classifier"
+        },
+        "candidate_mode": "crossover"
+      },
+      "data": {
+        "samples": 2087,
+        "positive_rate": 0.4048873981792046,
+        "selection_samples": 1667,
+        "holdout_samples": 418,
+        "spread_source": "assumed"
+      },
+      "walk_forward": {
+        "folds": [
+          {
+            "roc_auc": 0.4511012491781723,
+            "pr_auc": 0.3815336316611393,
+            "brier": 0.2883178233048621,
+            "ece": 0.19612347231775673,
+            "trades": 23,
+            "expectancy_r": -0.04768680900197572,
+            "total_net_r": -1.0967966070454416,
+            "max_drawdown_r": 8.828372111275225
+          },
+          {
+            "roc_auc": 0.49832895025202717,
+            "pr_auc": 0.41886400340421465,
+            "brier": 0.2455022114231645,
+            "ece": 0.09961174986373778,
+            "trades": 15,
+            "expectancy_r": 0.6275215093671732,
+            "total_net_r": 9.412822640507597,
+            "max_drawdown_r": 2.2968424683297446
+          },
+          {
+            "roc_auc": 0.49535937837254473,
+            "pr_auc": 0.409613445581038,
+            "brier": 0.2515131192861471,
+            "ece": 0.09668600989544944,
+            "trades": 0,
+            "expectancy_r": NaN,
+            "total_net_r": 0.0,
+            "max_drawdown_r": 0.0
+          },
+          {
+            "roc_auc": 0.49518098093810237,
+            "pr_auc": 0.4178277295189919,
+            "brier": 0.24893505544754815,
+            "ece": 0.018934130536534734,
+            "trades": 0,
+            "expectancy_r": NaN,
+            "total_net_r": 0.0,
+            "max_drawdown_r": 0.0
+          },
+          {
+            "roc_auc": 0.47063335524873984,
+            "pr_auc": 0.3774496483472526,
+            "brier": 0.24840287961548627,
+            "ece": 0.0679398136447795,
+            "trades": 0,
+            "expectancy_r": NaN,
+            "total_net_r": 0.0,
+            "max_drawdown_r": 0.0
+          }
+        ],
+        "walk_forward_mean_auc": 0.48212078279791726,
+        "walk_forward_min_auc": 0.4511012491781723,
+        "walk_forward_mean_expectancy_r": 0.28991735018259873,
+        "total_trades": 38,
+        "threshold": 0.7000000000000002,
+        "default_threshold": 0.6,
+        "default_threshold_metrics": {
+          "folds": [
+            {
+              "roc_auc": 0.4511012491781723,
+              "pr_auc": 0.3815336316611393,
+              "brier": 0.2883178233048621,
+              "ece": 0.19612347231775673,
+              "trades": 35,
+              "expectancy_r": -0.11983603969132119,
+              "total_net_r": -4.1942613891962415,
+              "max_drawdown_r": 9.076487772058478
+            },
+            {
+              "roc_auc": 0.49832895025202717,
+              "pr_auc": 0.41886400340421465,
+              "brier": 0.2455022114231645,
+              "ece": 0.09961174986373778,
+              "trades": 15,
+              "expectancy_r": 0.6275215093671732,
+              "total_net_r": 9.412822640507597,
+              "max_drawdown_r": 2.2968424683297446
+            },
+            {
+              "roc_auc": 0.49535937837254473,
+              "pr_auc": 0.409613445581038,
+              "brier": 0.2515131192861471,
+              "ece": 0.09668600989544944,
+              "trades": 0,
+              "expectancy_r": NaN,
+              "total_net_r": 0.0,
+              "max_drawdown_r": 0.0
+            },
+            {
+              "roc_auc": 0.49518098093810237,
+              "pr_auc": 0.4178277295189919,
+              "brier": 0.24893505544754815,
+              "ece": 0.018934130536534734,
+              "trades": 0,
+              "expectancy_r": NaN,
+              "total_net_r": 0.0,
+              "max_drawdown_r": 0.0
+            },
+            {
+              "roc_auc": 0.47063335524873984,
+              "pr_auc": 0.3774496483472526,
+              "brier": 0.24840287961548627,
+              "ece": 0.0679398136447795,
+              "trades": 5,
+              "expectancy_r": 0.29405388802136556,
+              "total_net_r": 1.470269440106828,
+              "max_drawdown_r": 2.3954859634303274
+            }
+          ],
+          "walk_forward_mean_auc": 0.48212078279791726,
+          "walk_forward_min_auc": 0.4511012491781723,
+          "walk_forward_mean_expectancy_r": 0.2672464525657392,
+          "total_trades": 55
+        },
+        "threshold_source": "walk_forward"
+      }
+    },
+    {
+      "config": {
+        "label_mode": "intrabar",
+        "horizon": 24,
+        "sl": 1.5,
+        "tp": 3.0,
+        "model_kwargs": {
+          "model_type": "regressor"
+        },
+        "candidate_mode": "crossover"
+      },
+      "data": {
+        "samples": 2087,
+        "positive_rate": 0.3579300431241016,
+        "selection_samples": 1667,
+        "holdout_samples": 418,
+        "spread_source": "assumed"
+      },
+      "walk_forward": {
+        "folds": [
+          {
+            "roc_auc": 0.48717948717948717,
+            "pr_auc": 0.3353021889407184,
+            "brier": 0.26388214823214884,
+            "ece": 0.17603834722759862,
+            "trades": 15,
+            "expectancy_r": -0.11707463566182423,
+            "total_net_r": -1.7561195349273644,
+            "max_drawdown_r": 4.450254110953617
+          },
+          {
+            "roc_auc": 0.5303354540196644,
+            "pr_auc": 0.3931255848772468,
+            "brier": 0.24767889736943838,
+            "ece": 0.12319709178562893,
+            "trades": 5,
+            "expectancy_r": 0.19958263597406223,
+            "total_net_r": 0.9979131798703111,
+            "max_drawdown_r": 2.7613086795680513
+          },
+          {
+            "roc_auc": 0.533070253445976,
+            "pr_auc": 0.4412676514406594,
+            "brier": 0.24582893938979428,
+            "ece": 0.11522101417663301,
+            "trades": 6,
+            "expectancy_r": 0.06908731208443422,
+            "total_net_r": 0.41452387250660533,
+            "max_drawdown_r": 1.1974599832273491
+          },
+          {
+            "roc_auc": 0.4536082474226804,
+            "pr_auc": 0.32696632494785427,
+            "brier": 0.25813309909815607,
+            "ece": 0.15753125322624048,
+            "trades": 2,
+            "expectancy_r": 0.3435844333892101,
+            "total_net_r": 0.6871688667784202,
+            "max_drawdown_r": 1.2156969474408978
+          },
+          {
+            "roc_auc": 0.4985813188060379,
+            "pr_auc": 0.40111272886187604,
+            "brier": 0.24426817493604097,
+            "ece": 0.11898672066458386,
+            "trades": 2,
+            "expectancy_r": 1.8854159284586767,
+            "total_net_r": 3.7708318569173533,
+            "max_drawdown_r": 0.0
+          }
+        ],
+        "walk_forward_mean_auc": 0.5005549521747692,
+        "walk_forward_min_auc": 0.4536082474226804,
+        "walk_forward_mean_expectancy_r": 0.4761191348489118,
+        "total_trades": 30,
+        "threshold": 0.7200000000000002,
+        "default_threshold": 0.6,
+        "default_threshold_metrics": {
+          "folds": [
+            {
+              "roc_auc": 0.48717948717948717,
+              "pr_auc": 0.3353021889407184,
+              "brier": 0.26388214823214884,
+              "ece": 0.17603834722759862,
+              "trades": 34,
+              "expectancy_r": -0.060037057137058904,
+              "total_net_r": -2.041259942660001,
+              "max_drawdown_r": 6.890340174720974
+            },
+            {
+              "roc_auc": 0.5303354540196644,
+              "pr_auc": 0.3931255848772468,
+              "brier": 0.24767889736943838,
+              "ece": 0.12319709178562893,
+              "trades": 25,
+              "expectancy_r": 0.07559380846038474,
+              "total_net_r": 1.889845211509618,
+              "max_drawdown_r": 4.587611224184901
+            },
+            {
+              "roc_auc": 0.533070253445976,
+              "pr_auc": 0.4412676514406594,
+              "brier": 0.24582893938979428,
+              "ece": 0.11522101417663301,
+              "trades": 20,
+              "expectancy_r": -0.31763547125248087,
+              "total_net_r": -6.3527094250496186,
+              "max_drawdown_r": 8.670898028065132
+            },
+            {
+              "roc_auc": 0.4536082474226804,
+              "pr_auc": 0.32696632494785427,
+              "brier": 0.25813309909815607,
+              "ece": 0.15753125322624048,
+              "trades": 15,
+              "expectancy_r": -0.41501225428205546,
+              "total_net_r": -6.225183814230832,
+              "max_drawdown_r": 6.225183814230832
+            },
+            {
+              "roc_auc": 0.4985813188060379,
+              "pr_auc": 0.40111272886187604,
+              "brier": 0.24426817493604097,
+              "ece": 0.11898672066458386,
+              "trades": 6,
+              "expectancy_r": 0.06871767873255481,
+              "total_net_r": 0.4123060723953289,
+              "max_drawdown_r": 3.3293759907694174
+            }
+          ],
+          "walk_forward_mean_auc": 0.5005549521747692,
+          "walk_forward_min_auc": 0.4536082474226804,
+          "walk_forward_mean_expectancy_r": -0.12967465909573112,
+          "total_trades": 100
+        },
+        "threshold_source": "walk_forward"
+      }
+    },
+    {
+      "config": {
+        "label_mode": "intrabar",
+        "horizon": 24,
+        "sl": 1.5,
+        "tp": 3.0,
+        "model_kwargs": {
+          "model_type": "classifier"
+        },
+        "candidate_mode": "all"
+      },
+      "data": {
+        "samples": 119933,
+        "positive_rate": 0.3734168243936198,
+        "selection_samples": 95922,
+        "holdout_samples": 23987,
+        "spread_source": "assumed"
+      },
+      "walk_forward": {
+        "folds": [
+          {
+            "roc_auc": 0.5262743178413534,
+            "pr_auc": 0.40690564277882907,
+            "brier": 0.2416605480040996,
+            "ece": 0.040777114498097886,
+            "trades": 32,
+            "expectancy_r": 0.28624380398043003,
+            "total_net_r": 9.15980172737376,
+            "max_drawdown_r": 2.431993249401563
+          },
+          {
+            "roc_auc": 0.5176196264346722,
+            "pr_auc": 0.3664484634263391,
+            "brier": 0.2325131340426674,
+            "ece": 0.029641715704347753,
+            "trades": 0,
+            "expectancy_r": NaN,
+            "total_net_r": 0.0,
+            "max_drawdown_r": 0.0
+          },
+          {
+            "roc_auc": 0.5112305639961163,
+            "pr_auc": 0.3852847138397525,
+            "brier": 0.23426813611565384,
+            "ece": 0.020665992883500184,
+            "trades": 0,
+            "expectancy_r": NaN,
+            "total_net_r": 0.0,
+            "max_drawdown_r": 0.0
+          },
+          {
+            "roc_auc": 0.5329311708760953,
+            "pr_auc": 0.39680924644868193,
+            "brier": 0.23189380562683415,
+            "ece": 0.006692026416003778,
+            "trades": 9,
+            "expectancy_r": 0.5847081066811798,
+            "total_net_r": 5.262372960130619,
+            "max_drawdown_r": 2.1655199140219445
+          },
+          {
+            "roc_auc": 0.5188376462871188,
+            "pr_auc": 0.38666683308811206,
+            "brier": 0.23695593686124744,
+            "ece": 0.03700821030200382,
+            "trades": 0,
+            "expectancy_r": NaN,
+            "total_net_r": 0.0,
+            "max_drawdown_r": 0.0
+          }
+        ],
+        "walk_forward_mean_auc": 0.5213786650870712,
+        "walk_forward_min_auc": 0.5112305639961163,
+        "walk_forward_mean_expectancy_r": 0.4354759553308049,
+        "total_trades": 41,
+        "threshold": 0.7100000000000002,
+        "default_threshold": 0.6,
+        "default_threshold_metrics": {
+          "folds": [
+            {
+              "roc_auc": 0.5262743178413534,
+              "pr_auc": 0.40690564277882907,
+              "brier": 0.2416605480040996,
+              "ece": 0.040777114498097886,
+              "trades": 146,
+              "expectancy_r": 0.1665984338967654,
+              "total_net_r": 24.32337134892775,
+              "max_drawdown_r": 13.841448315207987
+            },
+            {
+              "roc_auc": 0.5176196264346722,
+              "pr_auc": 0.3664484634263391,
+              "brier": 0.2325131340426674,
+              "ece": 0.029641715704347753,
+              "trades": 0,
+              "expectancy_r": NaN,
+              "total_net_r": 0.0,
+              "max_drawdown_r": 0.0
+            },
+            {
+              "roc_auc": 0.5112305639961163,
+              "pr_auc": 0.3852847138397525,
+              "brier": 0.23426813611565384,
+              "ece": 0.020665992883500184,
+              "trades": 0,
+              "expectancy_r": NaN,
+              "total_net_r": 0.0,
+              "max_drawdown_r": 0.0
+            },
+            {
+              "roc_auc": 0.5329311708760953,
+              "pr_auc": 0.39680924644868193,
+              "brier": 0.23189380562683415,
+              "ece": 0.006692026416003778,
+              "trades": 9,
+              "expectancy_r": 0.5847081066811798,
+              "total_net_r": 5.262372960130619,
+              "max_drawdown_r": 2.1655199140219445
+            },
+            {
+              "roc_auc": 0.5188376462871188,
+              "pr_auc": 0.38666683308811206,
+              "brier": 0.23695593686124744,
+              "ece": 0.03700821030200382,
+              "trades": 0,
+              "expectancy_r": NaN,
+              "total_net_r": 0.0,
+              "max_drawdown_r": 0.0
+            }
+          ],
+          "walk_forward_mean_auc": 0.5213786650870712,
+          "walk_forward_min_auc": 0.5112305639961163,
+          "walk_forward_mean_expectancy_r": 0.3756532702889726,
+          "total_trades": 155
+        },
+        "threshold_source": "walk_forward"
+      }
+    }
+  ],
+  "notes": [
+    "Walk-forward folds purge training events within the label horizon of the test start.",
+    "The confidence threshold is selected on walk-forward data only; the holdout uses that threshold once.",
+    "The final chronological holdout is evaluated once for the selected config and never used for selection.",
+    "Labels include horizon-expiry exits; simulations use actual entry/exit prices and risk-normalized R.",
+    "Spread source: assumed (CSV when nonzero, otherwise --spread-usd)."
+  ]
+}

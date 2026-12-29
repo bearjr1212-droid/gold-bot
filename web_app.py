@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlparse
 
 from mt5_control_lock import acquire_terminal_lock, release_terminal_lock
 from mt5_bridge import build_market_order_request, mt5, write_ea_kill_switch
+from logging_config import setup_logging
 
 
 PAGE = r"""<!doctype html>
@@ -367,12 +369,16 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(500, {"error": str(error)})
 
     def log_message(self, fmt, *args):
-        print(f"[web] {self.address_string()} {fmt % args}")
+        logging.info("web_request", extra_fields={"detail": fmt % args})
 
 
 def main() -> None:
+    from config import load_settings
+
+    settings = load_settings()
+    setup_logging(settings.log_level)
     parser = argparse.ArgumentParser()
-    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--port", type=int, default=settings.dashboard_port)
     parser.add_argument("--mt5-path", default=None, help="Optional terminal executable path.")
     args = parser.parse_args()
     if not 1024 <= args.port <= 65535:

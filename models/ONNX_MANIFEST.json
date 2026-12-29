@@ -1,0 +1,130 @@
+{
+  "audcad_swing_model.onnx": {
+    "bytes": 58683,
+    "sha256": "1ba8df0f68ce5348740fa1631105f79a1896474a42d784d75b6c653d1aa85eb2"
+  },
+  "audchf_swing_model.onnx": {
+    "bytes": 51091,
+    "sha256": "db17bc51d56ed08eb39e1139486903b57aec9b1e439e103aaeb1f2cfdb53761d"
+  },
+  "audjpy_swing_model.onnx": {
+    "bytes": 56128,
+    "sha256": "08f5b122d3114b5d00981ddbbd4da57e19e836553343de05f09d2f0c1bdd40f9"
+  },
+  "audnzd_swing_model.onnx": {
+    "bytes": 49558,
+    "sha256": "fb4b3ccafe0f41d03d709b38df8844ffc5423ff29af787fe88cd2bf5ffff139a"
+  },
+  "audusd_swing_model.onnx": {
+    "bytes": 50799,
+    "sha256": "eca18c14d620f0c4079a4b919cc71beeb6edcda22d5fe9eba27edb2d99f989af"
+  },
+  "cadchf_swing_model.onnx": {
+    "bytes": 58099,
+    "sha256": "083bf5a381084bb38efb0667def604ca1bf24e7e96336d6e26cf94fc7d6a4638"
+  },
+  "cadjpy_swing_model.onnx": {
+    "bytes": 54741,
+    "sha256": "a055eccee3da57984f682c4a2dbebc18af9834be846b269cb6fbbe9526750a9c"
+  },
+  "chfjpy_swing_model.onnx": {
+    "bytes": 53646,
+    "sha256": "43141b7f18cb3767885b5e40bd709ebe93069b398cd18a53ef64b02638878037"
+  },
+  "euraud_swing_model.onnx": {
+    "bytes": 58464,
+    "sha256": "b5cefc5d4c2fe2995149a07982a27344cbebbf2464ed8df74fe2a23d4b44b4a5"
+  },
+  "eurcad_swing_model.onnx": {
+    "bytes": 59340,
+    "sha256": "f02cb03a70eae68f04d45c25df907fc0411593aab2d205b1d8dd896a40c1aabb"
+  },
+  "eurchf_swing_model.onnx": {
+    "bytes": 59997,
+    "sha256": "5cce8b720d9492340234dbf799bd056022050363632cdcf3533c9cb22b5bf328"
+  },
+  "eurgbp_swing_model.onnx": {
+    "bytes": 55909,
+    "sha256": "47a1e4b98b650c287e18f0773102910ff44e92e790ca23325eb927d523ea97e7"
+  },
+  "eurjpy_swing_model.onnx": {
+    "bytes": 57953,
+    "sha256": "14629d20ae8068b35fa7bedcdcc8896c7fa0620ab2ed4b781a0af0bf308da51c"
+  },
+  "eurnzd_swing_model.onnx": {
+    "bytes": 52624,
+    "sha256": "2cc273438686068c251e2661ec802550e8eea72d110e975c6bbc815eb21a4844"
+  },
+  "eurusd_swing_model.onnx": {
+    "bytes": 49631,
+    "sha256": "68ac8cf5cb9c64e9325f431c4aa17572373d9368fd446194ea12dbcc0f0202f5"
+  },
+  "gbpaud_swing_model.onnx": {
+    "bytes": 56128,
+    "sha256": "dc6c2f834f8fd4e94442a326e02475246c8d9cfc1752d02f1c0f44c477708122"
+  },
+  "gbpcad_swing_model.onnx": {
+    "bytes": 53208,
+    "sha256": "e39bca7008e7e88b5f1ca7185b8f8c04b64ad70bf9a7713262205d1e4ac15b04"
+  },
+  "gbpchf_swing_model.onnx": {
+    "bytes": 49850,
+    "sha256": "99cb57e829c721ccf02e242a525b501ec9d491f4304fd5ff9d52e4d327958b43"
+  },
+  "gbpjpy_swing_model.onnx": {
+    "bytes": 51894,
+    "sha256": "f462b2cbc7c30b4a990885edce712a0cebda1cbd5c1da2da3e0badebbdbdb7be"
+  },
+  "gbpnzd_swing_model.onnx": {
+    "bytes": 58829,
+    "sha256": "42232a3483305b05f9135d5ccd5264262079c977121990944df97d353d8ac5c4"
+  },
+  "gbpusd_swing_model.onnx": {
+    "bytes": 56785,
+    "sha256": "caad7dde14bef7f9244b94a41c653caf957b6467fcb2d42d5c21f372df1f9fbe"
+  },
+  "gold_swing_model.onnx": {
+    "bytes": 179103,
+    "sha256": "f8fa4dcab3dfd16804e70992b87f3cd49eec53292393b1ddfbd4f73fb9877bb7"
+  },
+  "gold_swing_model_v3.onnx": {
+    "bytes": 543504,
+    "sha256": "d1439af6eb9d1079b4d6d6197c090660fe4110e3ad83c3f04600048dc53115ec"
+  },
+  "nzdcad_swing_model.onnx": {
+    "bytes": 53865,
+    "sha256": "d759a2364ee7800c1186feec26970a09616aad0f53132a5abc8691c8bbf1ffcc"
+  },
+  "nzdchf_swing_model.onnx": {
+    "bytes": 55033,
+    "sha256": "924d5102156b3563206851eb4c496372c14fa4fb85367cf974091a6def355c80"
+  },
+  "nzdjpy_swing_model.onnx": {
+    "bytes": 54230,
+    "sha256": "25881b0e96e706a6f15b6ef4982c9548284675449b6f3c992f7f0ab0f3613ecb"
+  },
+  "nzdusd_swing_model.onnx": {
+    "bytes": 53500,
+    "sha256": "91aca27e993c920dcdce0080d001be624ab8cf578dec42b33b698201e6480c71"
+  },
+  "usdcad_swing_model.onnx": {
+    "bytes": 51091,
+    "sha256": "a964148853043b4fed22fbbd4c49a9ab227ca1c9ceed7c00901449878a8cae84"
+  },
+  "usdchf_swing_model.onnx": {
+    "bytes": 48755,
+    "sha256": "231c9d07596998b4a26e5e35470e136e268c5f20a8936ad1e5a0c47b27082c0e"
+  },
+  "usdjpy_swing_model.onnx": {
+    "bytes": 49850,
+    "sha256": "c6eded26c9f380b7907400368104a685ab867a0c9d61642ce0be02da25235ef1"
+  },
+  "xagusd_swing_model.onnx": {
+    "bytes": 48974,
+    "sha256": "bed200ee71e79f17c54acca14383bc469dfd5e5f7f65728871f224a55699fcca"
+  },
+  "xauusd_swing_model.onnx": {
+    "bytes": 54011,
+    "sha256": "b61a49bdc13f25edae4dbf27a1c988329a80ccf6b9c5b07361fa5eb4c5332872"
+  }
+}

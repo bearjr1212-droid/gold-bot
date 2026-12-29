@@ -69,21 +69,31 @@ def prepare_symbol(
             f"https://huggingface.co/datasets/{repo_id}/resolve/"
             f"{revision}/{source_file}"
         )
-        source = load_dataset(
-            "json",
-            data_files=source_url,
-            split="train",
-            streaming=True,
-        )
+        from retry import retry
+
+        def load_source():
+            return load_dataset(
+                "json",
+                data_files=source_url,
+                split="train",
+                streaming=True,
+            )
+
+        source = retry(load_source, attempts=3, base_delay=1.0)
     else:
         source_file = f"{symbol}/{symbol}_{timeframe}.parquet"
-        source = load_dataset(
-            repo_id,
-            data_files=source_file,
-            split="train",
-            streaming=True,
-            revision=revision,
-        )
+        from retry import retry
+
+        def load_dataset_source():
+            return load_dataset(
+                repo_id,
+                data_files=source_file,
+                split="train",
+                streaming=True,
+                revision=revision,
+            )
+
+        source = retry(load_dataset_source, attempts=3, base_delay=1.0)
     csv_path = output_dir / f"{symbol}_{timeframe}.csv"
     columns = ["timestamp", "open", "high", "low", "close"]
     row_count = 0

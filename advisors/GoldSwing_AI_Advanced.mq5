@@ -66,6 +66,8 @@ int handleRSI=INVALID_HANDLE;
 int handleATR=INVALID_HANDLE;
 int handleCustomTrend=INVALID_HANDLE;
 int handleMomentum=INVALID_HANDLE;
+int handleLongATR=INVALID_HANDLE;
+const double FeatureMaxSpread=0.60;
 void UpdateDynamicConfig(double atr);
 long onnxHandle=INVALID_HANDLE;
 bool onnxReady=false;
@@ -83,7 +85,7 @@ datetime lastCalendarErrorLog=0;
 bool calendarFilterDisabled=false;
 datetime calendarRetryTime=0;
 
-const long ONNX_INPUT_SHAPE[]={1,6};
+const long ONNX_INPUT_SHAPE[]={1,10};
 const long ONNX_OUTPUT_SHAPE[]={1,1};
 
 int OnInit()
@@ -117,11 +119,13 @@ handleFastEMA=iMA(_Symbol,_Period,FastEMA_Period,0,MODE_EMA,PRICE_CLOSE);
     handleSlowEMA=iMA(_Symbol,_Period,SlowEMA_Period,0,MODE_EMA,PRICE_CLOSE);
     handleRSI=iRSI(_Symbol,_Period,RSI_Period,PRICE_CLOSE);
     handleATR=iATR(_Symbol,_Period,ATR_Period);
+    handleLongATR=iATR(_Symbol,_Period,50);
     handleCustomTrend=iCustom(_Symbol,_Period,"GoldSwing_CustomTrend");
     handleMomentum=iCustom(_Symbol,_Period,"GoldSwing_Momentum");
 
     if(handleFastEMA==INVALID_HANDLE || handleSlowEMA==INVALID_HANDLE ||
        handleRSI==INVALID_HANDLE || handleATR==INVALID_HANDLE ||
+       handleLongATR==INVALID_HANDLE ||
        handleCustomTrend==INVALID_HANDLE || handleMomentum==INVALID_HANDLE)
     {
       Print("Error creating indicator handles.");
@@ -139,6 +143,7 @@ void OnDeinit(const int reason)
    IndicatorRelease(handleSlowEMA);
    IndicatorRelease(handleRSI);
    IndicatorRelease(handleATR);
+   IndicatorRelease(handleLongATR);
     IndicatorRelease(handleCustomTrend);
     IndicatorRelease(handleMomentum);
    ReleaseONNXModel();
@@ -189,16 +194,18 @@ void OnTick()
    if(UseEconomicCalendarFilter && IsEconomicCalendarPause(TimeTradeServer()))
       return;
 
-double fastEMA[3],slowEMA[3],rsi[1],atr[1];
+double fastEMA[7],slowEMA[7],rsi[1],atr[1],longATR[1];
     ArraySetAsSeries(fastEMA,true);
     ArraySetAsSeries(slowEMA,true);
     ArraySetAsSeries(rsi,true);
     ArraySetAsSeries(atr,true);
+    ArraySetAsSeries(longATR,true);
 
-    if(CopyBuffer(handleFastEMA,0,1,3,fastEMA)!=3 ||
-       CopyBuffer(handleSlowEMA,0,1,3,slowEMA)!=3 ||
+    if(CopyBuffer(handleFastEMA,0,1,7,fastEMA)!=7 ||
+       CopyBuffer(handleSlowEMA,0,1,7,slowEMA)!=7 ||
        CopyBuffer(handleRSI,0,1,1,rsi)!=1 ||
-       CopyBuffer(handleATR,0,1,1,atr)!=1)
+       CopyBuffer(handleATR,0,1,1,atr)!=1 ||
+       CopyBuffer(handleLongATR,0,1,1,longATR)!=1)
        return;
     UpdateDynamicConfig(atr[0]);
 
@@ -236,11 +243,13 @@ double fastEMA[3],slowEMA[3],rsi[1],atr[1];
 
 if(buySignal &&
        PassesONNXGate("BUY",fastEMA[1],slowEMA[1],rsi[0],atr[0],
+                      fastEMA[6],longATR[0],close1,
                       spreadUSD,dt,customTrend[0],customTrend[1],
                       momentum[0],onnxScore,tradeRiskPct))
        TryEnterBuy(slDistance,tpDistance,tradeRiskPct,todayStart,currentBarTime);
     else if(sellSignal &&
             PassesONNXGate("SELL",fastEMA[1],slowEMA[1],rsi[0],atr[0],
+                           fastEMA[6],longATR[0],close1,
                            spreadUSD,dt,customTrend[0],customTrend[1],
                            momentum[0],onnxScore,tradeRiskPct))
        TryEnterSell(slDistance,tpDistance,tradeRiskPct,todayStart,currentBarTime);
@@ -269,7 +278,8 @@ onnxHandle=OnnxCreate(activeModelFile,flags);
 
 bool PassesONNXGate(const string direction,
                      double fastEma,double slowEma,double rsi,
-                     double atr,double spreadUSD,const MqlDateTime &dt,
+                     double atr,double fastEma5,double longAtr,double closePrice,
+                     double spreadUSD,const MqlDateTime &dt,
                      double customTrend0,double customTrend1,double momentumValue,
                      double &outScore,double &outRiskPct)
 {
@@ -293,10 +303,17 @@ bool PassesONNXGate(const string direction,
                      ((fastEma-slowEma)/slowEma)*100.0 : 0.0;
     double rsiNorm=(rsi-50.0)/50.0;
     double atrNorm=(slowEma!=0.0) ? (atr/slowEma)*100.0 : 0.0;
-    double spreadNorm=spreadUSD/MathMax(effectiveMaxSpreadUSD,0.01);
+    double maxSpread=MathMax(FeatureMaxSpread,0.01);
+    double spreadNorm=spreadUSD/maxSpread;
     double hourNorm=dt.hour/23.0;
+    double momSlopeNorm=(atr!=0.0) ? (fastEma-fastEma5)/atr : 0.0;
+    double volRegime=(longAtr!=0.0) ?
+        MathMax(0.25,MathMin(4.0,atr/longAtr)) : 1.0;
+    double spreadTrend=(spreadUSD-lastSpreadUSD)/maxSpread;
+    double emaDistancePct=(slowEma!=0.0) ?
+        ((closePrice-slowEma)/slowEma)*100.0 : 0.0;
 
-    matrixf x(1,6);
+    matrixf x(1,10);
     vectorf y(1);
     x[0,0]=(float)dirFlag;
     x[0,1]=(float)emaGapPct;
@@ -304,6 +321,10 @@ bool PassesONNXGate(const string direction,
     x[0,3]=(float)atrNorm;
     x[0,4]=(float)spreadNorm;
     x[0,5]=(float)hourNorm;
+    x[0,6]=(float)momSlopeNorm;
+    x[0,7]=(float)volRegime;
+    x[0,8]=(float)spreadTrend;
+    x[0,9]=(float)emaDistancePct;
 
     ResetLastError();
     if(!OnnxRun(onnxHandle,ONNX_NO_CONVERSION,x,y))
