@@ -1,0 +1,44 @@
+{
+  "date_range": {
+    "start": "2024-05-01T00:00:00+00:00",
+    "end": "2026-05-28T09:45:00+00:00"
+  },
+  "spread_data_available": false,
+  "walk_forward_folds": [
+    {
+      "fold": 1,
+      "train_samples": 78,
+      "test_samples": 80,
+      "roc_auc": 0.5279166666666667,
+      "brier_score": 0.22380656948028133,
+      "expected_calibration_error": 0.19188944201356148
+    },
+    {
+      "fold": 2,
+      "train_samples": 160,
+      "test_samples": 80,
+      "roc_auc": 0.5498046875,
+      "brier_score": 0.18828384987812524,
+      "expected_calibration_error": 0.14914774512235732
+    },
+    {
+      "fold": 3,
+      "train_samples": 239,
+      "test_samples": 80,
+      "roc_auc": 0.5674019607843138,
+      "brier_score": 0.1751588888352859,
+      "expected_calibration_error": 0.16697952567553012
+    }
+  ],
+  "assumptions": {
+    "confidence_threshold": 0.6,
+    "target_r_multiple": 3.0,
+    "stop_r_multiple": 1.5,
+    "slippage_price_per_side": 0.0,
+    "commission_r_per_roundtrip": 0.0,
+    "spread_source": null,
+    "purge_bars": 24,
+    "non_overlapping_trade_horizon_bars": 24,
+    "negative_labels_assumed_full_stop_loss": true
+  }
+}

@@ -24,5 +24,11 @@
   "atr_tp_multiplier": 3.0,
   "triple_barrier_horizon": 24,
   "max_spread": 0.6,
-  "target_opset": 17
+  "target_opset": 17,
+  "walk_folds": 3,
+  "slippage_price_per_side": 0.0,
+  "commission_r_per_roundtrip": 0.0,
+  "confidence_threshold": 0.6,
+  "target_r_multiple": 3.0,
+  "stop_r_multiple": 1.5
 }

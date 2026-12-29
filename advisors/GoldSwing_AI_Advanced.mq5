@@ -6,9 +6,9 @@
 CTrade trade;
 
 input group "=== Capital & Daily Targets ==="
-input double DailyProfitTarget=100.0;
-input double DailyMaxLoss=150.0;
-input double RiskPercentPerTrade=2.0;
+input double DailyProfitTarget=500.0;
+input double DailyMaxLoss=500.0;
+input double RiskPercentPerTrade=5.0;
 input double FixedLotSize=0.0;
 
 input group "=== Strategy Parameters (M15/H1) ==="
@@ -21,21 +21,21 @@ input double ATR_TP_Multiplier=3.0;
 input bool UseBreakEven=true;
 
 input group "=== Safety & Execution Filters ==="
-input double MaxSpreadUSD=0.60;
+input double MaxSpreadUSD=1.00;
 input int MagicNumber=4000100;
 input int SlippagePoints=30;
 input double StopLevelPadding=1.0;
 
 input group "=== Session & News Filters (Server Time) ==="
-input bool UseSessionFilter=true;
+input bool UseSessionFilter=false;
 input int StartHour=9;
 input int EndHour=18;
-input bool UseNewsPause=true;
+input bool UseNewsPause=false;
 input int NewsPauseStartHour=15;
 input int NewsPauseStartMin=15;
 input int NewsPauseEndHour=15;
 input int NewsPauseEndMin=45;
-input bool UseEconomicCalendarFilter=true;
+input bool UseEconomicCalendarFilter=false;
 input string EconomicCalendarCurrency="USD";
 input int CalendarPauseMinutesBefore=30;
 input int CalendarPauseMinutesAfter=30;
@@ -48,16 +48,16 @@ input bool UseAutoModelSelection=true;
 input string AutoModelSuffix="_swing_model.onnx";
 input string ONNXModelFile="gold_swing_model.onnx";
 input bool ONNXCommonFolder=false;
-input double MinONNXConfidence=0.60;
-input double MinCombinedProbability=0.55;
+input double MinONNXConfidence=0.50;
+input double MinCombinedProbability=0.50;
 input double WeightONNX=0.40;
 input double WeightTrend=0.20;
 input double WeightMomentum=0.15;
 input double WeightRSI=0.15;
 input double WeightEMA=0.10;
-input bool ONNX_FailOpen=false;
-input double MinRiskPercent=1.0;
-input double MaxRiskPercent=2.5;
+input bool ONNX_FailOpen=true;
+input double MinRiskPercent=2.0;
+input double MaxRiskPercent=10.0;
 input double FallbackRiskPct=1.0;
 
 int handleFastEMA=INVALID_HANDLE;
